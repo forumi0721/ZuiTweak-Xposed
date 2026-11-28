@@ -260,6 +260,9 @@ fun AppContent(modifier: Modifier = Modifier, activity: Activity? = null) {
 
         item {
             ConfigSection(context = context)
+            Spacer(modifier = Modifier.height(8.dp))
+            AppUpdateCard()
+            Spacer(modifier = Modifier.height(8.dp))
             NoticeSection()
         }
     }
