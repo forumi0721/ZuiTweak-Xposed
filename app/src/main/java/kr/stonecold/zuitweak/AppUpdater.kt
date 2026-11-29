@@ -21,6 +21,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -68,6 +69,15 @@ object AppUpdater {
         data object NoRelease : UpdateCheckResult()
     }
 
+    private fun isSslCertError(t: Throwable): Boolean {
+        var cur: Throwable? = t
+        while (cur != null) {
+            if (cur is javax.net.ssl.SSLHandshakeException || cur is java.security.cert.CertPathValidatorException) return true
+            cur = cur.cause
+        }
+        return false
+    }
+
     private val SEMVER_REGEX = Regex("""^v?(\d+)\.(\d+)\.(\d+)(?:[-+].*)?$""", RegexOption.IGNORE_CASE)
 
     fun parseVersionCode(versionOrTag: String): Int? {
@@ -106,7 +116,7 @@ object AppUpdater {
         val versionCode = parseVersionCode(versionTag) ?: return null
         val versionName = normalizeVersionName(versionTag)
         val title = obj.optString("name", "").trim().ifBlank { tagName }
-        val notes = obj.optString("body", "").trim()
+        val notes = if (obj.isNull("body")) "" else obj.optString("body", "").trim()
         val htmlUrl = obj.optString("html_url", "").trim()
 
         var apkUrl: String? = null
@@ -157,23 +167,30 @@ object AppUpdater {
             var release: ReleaseInfo? = null
             do {
                 val endpoint = if (sharedRepository) "releases?per_page=100&page=$page" else "releases/latest"
-                val conn = (URL("https://api.github.com/repos/$repository/$endpoint").openConnection() as HttpURLConnection).apply {
-                    requestMethod = "GET"
-                    connectTimeout = 15_000
-                    readTimeout = 30_000
-                    setRequestProperty("Accept", "application/vnd.github+json")
-                    if (BuildConfig.GITHUB_TOKEN.isNotBlank()) setRequestProperty("Authorization", "Bearer ${BuildConfig.GITHUB_TOKEN}")
-                    setRequestProperty("User-Agent", "${BuildConfig.APPLICATION_ID}/${BuildConfig.VERSION_NAME}")
+                var body: String? = null
+                for (attempt in 0 until 6) {
+                    val conn = (URL("https://api.github.com/repos/$repository/$endpoint").openConnection() as HttpURLConnection).apply {
+                        requestMethod = "GET"
+                        connectTimeout = 15_000
+                        readTimeout = 30_000
+                        setRequestProperty("Accept", "application/vnd.github+json")
+                        if (BuildConfig.GITHUB_TOKEN.isNotBlank()) setRequestProperty("Authorization", "Bearer ${BuildConfig.GITHUB_TOKEN}")
+                        setRequestProperty("User-Agent", "${BuildConfig.APPLICATION_ID}/${BuildConfig.VERSION_NAME}")
+                    }
+                    try {
+                        val code = conn.responseCode
+                        if (code == 404) return@runCatching UpdateCheckResult.NoRelease
+                        if (code !in 200..299) error("GitHub API HTTP $code")
+                        body = conn.inputStream.bufferedReader().use { it.readText() }
+                        break
+                    } catch (e: Exception) {
+                        if (attempt == 5 || !isSslCertError(e)) throw e
+                    } finally {
+                        conn.disconnect()
+                    }
                 }
-                val body = try {
-                    val code = conn.responseCode
-                    if (code == 404) return@runCatching UpdateCheckResult.NoRelease
-                    if (code !in 200..299) error("GitHub API HTTP $code")
-                    conn.inputStream.bufferedReader().use { it.readText() }
-                } finally {
-                    conn.disconnect()
-                }
-                val items = if (sharedRepository) JSONArray(body) else JSONArray().put(JSONObject(body))
+                val responseBody = body ?: error("GitHub API 응답이 비어 있습니다.")
+                val items = if (sharedRepository) JSONArray(responseBody) else JSONArray().put(JSONObject(responseBody))
                 for (index in 0 until items.length()) {
                     val candidate = parseReleaseJson(items.getJSONObject(index).toString(), prefix) ?: continue
                     if (candidate.apkDownloadUrl != null && (release == null || candidate.versionCode > release.versionCode)) release = candidate
@@ -208,7 +225,8 @@ object AppUpdater {
 
             var currentUrl = downloadUrl
             var conn: HttpURLConnection? = null
-            for (redirect in 0..5) {
+            var sslRetries = 0
+            for (redirect in 0..11) {
                 val next = (URL(currentUrl).openConnection() as HttpURLConnection).apply {
                     instanceFollowRedirects = false
                     requestMethod = "GET"
@@ -220,7 +238,16 @@ object AppUpdater {
                     }
                     setRequestProperty("User-Agent", "${BuildConfig.APPLICATION_ID}/${BuildConfig.VERSION_NAME}")
                 }
-                val code = next.responseCode
+                val code = try {
+                    next.responseCode
+                } catch (e: Exception) {
+                    next.disconnect()
+                    if (sslRetries < 6 && isSslCertError(e)) {
+                        sslRetries++
+                        continue
+                    }
+                    throw e
+                }
                 if (code in 300..399) {
                     val location = next.getHeaderField("Location")
                     next.disconnect()
@@ -324,6 +351,7 @@ private fun AppUpdateController(
     var progress by remember { mutableIntStateOf(0) }
     var errorText by remember { mutableStateOf<String?>(null) }
     var pendingInstallFile by remember { mutableStateOf<File?>(null) }
+    var lastAutoCheckMs by remember { mutableLongStateOf(0L) }
 
     fun triggerInstall(file: File) {
         if (!AppUpdater.canRequestPackageInstalls(context)) {
@@ -347,16 +375,17 @@ private fun AppUpdateController(
     fun checkNow(showFeedback: Boolean) {
         if (isChecking) return
         isChecking = true
+        lastAutoCheckMs = System.currentTimeMillis()
         errorText = null
         scope.launch {
             AppUpdater.checkLatestRelease(repoSlug = repoSlug).onSuccess { result ->
                 when (result) {
                     is AppUpdater.UpdateCheckResult.UpdateAvailable -> {
                         availableUpdate = result.release
-                        statusText = "새 버전 ${result.release.tagName} 사용 가능"
+                        statusText = "새 버전 v${result.release.versionName} 사용 가능"
                     }
                     is AppUpdater.UpdateCheckResult.UpToDate -> {
-                        statusText = "최신 버전입니다 (${result.release.tagName})"
+                        statusText = "최신 버전입니다 (v${result.release.versionName})"
                         if (showFeedback) {
                             Toast.makeText(context, "현재 최신 버전입니다.", Toast.LENGTH_SHORT).show()
                         }
@@ -386,12 +415,15 @@ private fun AppUpdateController(
 
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME &&
-                pendingInstallFile != null &&
-                AppUpdater.canRequestPackageInstalls(context)
-            ) {
-                pendingInstallFile?.let { file ->
-                    if (file.exists()) triggerInstall(file) else pendingInstallFile = null
+            if (event == Lifecycle.Event.ON_RESUME) {
+                if (pendingInstallFile != null && AppUpdater.canRequestPackageInstalls(context)) {
+                    pendingInstallFile?.let { file ->
+                        if (file.exists()) triggerInstall(file) else pendingInstallFile = null
+                    }
+                } else if (autoCheck && availableUpdate == null && !isChecking && !isDownloading &&
+                    System.currentTimeMillis() - lastAutoCheckMs > 60_000L
+                ) {
+                    checkNow(showFeedback = false)
                 }
             }
         }
@@ -426,11 +458,6 @@ private fun AppUpdateController(
     }
 
     availableUpdate?.let { release ->
-        val sizeMb = if (release.apkSizeBytes > 0L) {
-            String.format(Locale.US, "%.1f MB", release.apkSizeBytes / (1024.0 * 1024.0))
-        } else {
-            null
-        }
         AlertDialog(
             onDismissRequest = {
                 if (!isDownloading) {
@@ -438,18 +465,19 @@ private fun AppUpdateController(
                     errorText = null
                 }
             },
-            title = { Text("새 버전 업데이트 (${release.tagName})") },
+            title = { Text("새 버전 업데이트") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        "현재 버전 v${BuildConfig.VERSION_NAME} -> 최신 버전 ${release.tagName}" +
-                            (sizeMb?.let { " ($it)" } ?: ""),
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Medium
+                        "새로운 버전이 출시되었습니다.\n업데이트를 진행하시겠습니까?",
+                        fontSize = 14.sp
                     )
-                    if (release.notes.isNotBlank()) {
-                        Text(release.notes.take(600), fontSize = 12.sp, color = Color.Gray)
-                    }
+                    Text(
+                        "v${BuildConfig.VERSION_NAME} → v${release.versionName}",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
                     if (isDownloading) {
                         LinearProgressIndicator(
                             progress = { progress.coerceIn(0, 100) / 100f },
