@@ -472,12 +472,20 @@ private fun AppUpdateController(
                         "새로운 버전이 출시되었습니다.\n업데이트를 진행하시겠습니까?",
                         fontSize = 14.sp
                     )
-                    Text(
-                        "v${BuildConfig.VERSION_NAME} → v${release.versionName}",
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
+                    androidx.compose.material3.Surface(
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            "v${BuildConfig.VERSION_NAME}  →  v${release.versionName}",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
+                        )
+                    }
                     if (isDownloading) {
                         LinearProgressIndicator(
                             progress = { progress.coerceIn(0, 100) / 100f },
