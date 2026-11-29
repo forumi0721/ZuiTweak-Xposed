@@ -39,6 +39,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
@@ -92,14 +93,18 @@ object AppUpdater {
         return latestCode > currentCode
     }
 
-    fun parseReleaseJson(jsonStr: String): ReleaseInfo? {
+    fun releaseVersionTag(tagName: String, tagPrefix: String): String? =
+        tagName.takeIf { it.startsWith(tagPrefix) }?.removePrefix(tagPrefix)
+
+    fun parseReleaseJson(jsonStr: String, tagPrefix: String = ""): ReleaseInfo? {
         val obj = runCatching { JSONObject(jsonStr) }.getOrNull() ?: return null
         if (obj.optBoolean("draft", false) || obj.optBoolean("prerelease", false)) {
             return null
         }
         val tagName = obj.optString("tag_name", "").trim()
-        val versionCode = parseVersionCode(tagName) ?: return null
-        val versionName = normalizeVersionName(tagName)
+        val versionTag = releaseVersionTag(tagName, tagPrefix) ?: return null
+        val versionCode = parseVersionCode(versionTag) ?: return null
+        val versionName = normalizeVersionName(versionTag)
         val title = obj.optString("name", "").trim().ifBlank { tagName }
         val notes = obj.optString("body", "").trim()
         val htmlUrl = obj.optString("html_url", "").trim()
@@ -145,31 +150,41 @@ object AppUpdater {
         currentVersionCode: Int = BuildConfig.VERSION_CODE
     ): Result<UpdateCheckResult> = withContext(Dispatchers.IO) {
         runCatching {
-            val conn = (URL("https://api.github.com/repos/$repoSlug/releases/latest").openConnection() as HttpURLConnection).apply {
-                requestMethod = "GET"
-                connectTimeout = 15_000
-                readTimeout = 30_000
-                setRequestProperty("Accept", "application/vnd.github+json")
-                if (BuildConfig.GITHUB_TOKEN.isNotBlank()) setRequestProperty("Authorization", "Bearer ${BuildConfig.GITHUB_TOKEN}")
-                setRequestProperty("User-Agent", "${BuildConfig.APPLICATION_ID}/${BuildConfig.VERSION_NAME}")
-            }
-            try {
-                val code = conn.responseCode
-                if (code == 404) {
-                    return@runCatching UpdateCheckResult.NoRelease
+            val sharedRepository = BuildConfig.RELEASE_REPOSITORY.isNotBlank()
+            val repository = BuildConfig.RELEASE_REPOSITORY.ifBlank { repoSlug }
+            val prefix = if (sharedRepository) "${repoSlug.substringAfter('/')}/" else ""
+            var page = 1
+            var release: ReleaseInfo? = null
+            do {
+                val endpoint = if (sharedRepository) "releases?per_page=100&page=$page" else "releases/latest"
+                val conn = (URL("https://api.github.com/repos/$repository/$endpoint").openConnection() as HttpURLConnection).apply {
+                    requestMethod = "GET"
+                    connectTimeout = 15_000
+                    readTimeout = 30_000
+                    setRequestProperty("Accept", "application/vnd.github+json")
+                    if (BuildConfig.GITHUB_TOKEN.isNotBlank()) setRequestProperty("Authorization", "Bearer ${BuildConfig.GITHUB_TOKEN}")
+                    setRequestProperty("User-Agent", "${BuildConfig.APPLICATION_ID}/${BuildConfig.VERSION_NAME}")
                 }
-                if (code !in 200..299) {
-                    error("GitHub API HTTP $code")
+                val body = try {
+                    val code = conn.responseCode
+                    if (code == 404) return@runCatching UpdateCheckResult.NoRelease
+                    if (code !in 200..299) error("GitHub API HTTP $code")
+                    conn.inputStream.bufferedReader().use { it.readText() }
+                } finally {
+                    conn.disconnect()
                 }
-                val body = conn.inputStream.bufferedReader().use { it.readText() }
-                val release = parseReleaseJson(body) ?: return@runCatching UpdateCheckResult.NoRelease
-                if (isNewerVersion(currentVersionName, currentVersionCode, release.tagName)) {
-                    UpdateCheckResult.UpdateAvailable(release)
-                } else {
-                    UpdateCheckResult.UpToDate(release)
+                val items = if (sharedRepository) JSONArray(body) else JSONArray().put(JSONObject(body))
+                for (index in 0 until items.length()) {
+                    val candidate = parseReleaseJson(items.getJSONObject(index).toString(), prefix) ?: continue
+                    if (candidate.apkDownloadUrl != null && (release == null || candidate.versionCode > release.versionCode)) release = candidate
                 }
-            } finally {
-                conn.disconnect()
+                page++
+            } while (sharedRepository && items.length() == 100)
+            val latest = release ?: return@runCatching UpdateCheckResult.NoRelease
+            if (isNewerVersion(currentVersionName, currentVersionCode, latest.versionName)) {
+                UpdateCheckResult.UpdateAvailable(latest)
+            } else {
+                UpdateCheckResult.UpToDate(latest)
             }
         }
     }
