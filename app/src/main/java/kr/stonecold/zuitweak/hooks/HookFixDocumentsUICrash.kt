@@ -1,9 +1,6 @@
 package kr.stonecold.zuitweak.hooks
 
 import android.view.MotionEvent
-import de.robv.android.xposed.XC_MethodHook
-import de.robv.android.xposed.XposedHelpers
-import de.robv.android.xposed.callbacks.XC_LoadPackage
 import kr.stonecold.zuitweak.R
 import kr.stonecold.zuitweak.common.*
 

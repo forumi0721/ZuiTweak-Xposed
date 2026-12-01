@@ -1,14 +1,14 @@
 package kr.stonecold.zuitweak.common
 
-import de.robv.android.xposed.XC_MethodHook
-import de.robv.android.xposed.XC_MethodHook.MethodHookParam
-import de.robv.android.xposed.XposedBridge
-import de.robv.android.xposed.XposedHelpers
-import de.robv.android.xposed.callbacks.XC_LoadPackage
+import android.util.Log
+import io.github.libxposed.api.XposedInterface
 import kr.stonecold.zuitweak.BuildConfig
+import java.lang.reflect.Executable
 
 @Suppress("unused")
 object XposedUtil {
+    private var xposed: XposedInterface? = null
+
     enum class LogLevel(val level: Int) {
         TRACE(0),
         DEBUG(1),
@@ -27,57 +27,75 @@ object XposedUtil {
         LogLevel.INFO
     }
 
+    fun attach(xposed: XposedInterface) {
+        this.xposed = xposed
+    }
+
+    private fun writeLog(priority: Int, tag: String, message: String) {
+        xposed?.log(priority, tag, message)
+    }
+
     fun xposedTrace(tag: String, message: String) {
         if (currentLogLevel.level <= LogLevel.TRACE.level) {
-            XposedBridge.log("$tag: $message")
+            writeLog(Log.VERBOSE, tag, message)
         }
     }
 
     fun xposedDebug(tag: String, message: String) {
         if (currentLogLevel.level <= LogLevel.DEBUG.level) {
-            XposedBridge.log("$tag: $message")
+            writeLog(Log.DEBUG, tag, message)
         }
     }
 
     fun xposedVerbose(tag: String, message: String) {
         if (currentLogLevel.level <= LogLevel.VERBOSE.level) {
-            XposedBridge.log("$tag: $message")
+            writeLog(Log.VERBOSE, tag, message)
         }
     }
 
     fun xposedInfo(tag: String, message: String) {
         if (currentLogLevel.level <= LogLevel.INFO.level) {
-            XposedBridge.log("$tag: $message")
+            writeLog(Log.INFO, tag, message)
         }
     }
 
     fun xposedWarning(tag: String, message: String) {
         if (currentLogLevel.level <= LogLevel.WARNING.level) {
-            XposedBridge.log("$tag: $message")
+            writeLog(Log.WARN, tag, message)
         }
     }
 
     fun xposedError(tag: String, message: String) {
         if (currentLogLevel.level <= LogLevel.ERROR.level) {
-            XposedBridge.log("$tag: $message")
+            writeLog(Log.ERROR, tag, message)
         }
     }
 
     fun xposedFatal(tag: String, message: String) {
         if (currentLogLevel.level <= LogLevel.FATAL.level) {
-            XposedBridge.log("$tag: $message")
+            writeLog(Log.ASSERT, tag, message)
         }
     }
 
     fun xposedException(tag: String, message: String) {
         if (currentLogLevel.level <= LogLevel.ERROR.level) {
-            XposedBridge.log("$tag: $message")
+            writeLog(Log.ERROR, tag, message)
         }
     }
 
-    fun xposedHookMessage(tag: String, lpparam: XC_LoadPackage.LoadPackageParam, className: String, methodName: String, param: MethodHookParam, beforeAfter: String?) {
+    fun xposedHookMessage(
+        tag: String,
+        lpparam: XC_LoadPackage.LoadPackageParam,
+        className: String,
+        methodName: String,
+        param: XC_MethodHook.MethodHookParam,
+        beforeAfter: String?
+    ) {
         val beforeAfterMessage = if (beforeAfter.isNullOrEmpty()) "" else " $beforeAfter"
-        xposedDebug("$tag[${lpparam.packageName}]", "$className.$methodName$beforeAfterMessage args=[${param.args.joinToString(", ")}], result=[${param.result}]")
+        xposedDebug(
+            "$tag[${lpparam.packageName}]",
+            "$className.$methodName$beforeAfterMessage args=[${param.args.joinToString(", ")}], result=[${param.result}]"
+        )
     }
 
     @JvmStatic
@@ -91,20 +109,47 @@ object XposedUtil {
                         param.name
                     }
                 }
-
                 is String -> param
                 else -> null
             }
         }.toTypedArray()
 
         val qualifiedName = if (methodName.isEmpty()) className else "$className.$methodName"
-        val classMethodName = "$qualifiedName(${parameterTypeNames.joinToString(",") { it.split(".").last() }})"
-
-        return classMethodName
+        return "$qualifiedName(${parameterTypeNames.joinToString(",") { it.split(".").last() }})"
     }
 
     @JvmStatic
-    fun executeHook(tagHook: String, lpparam: XC_LoadPackage.LoadPackageParam, clazzOrClassName: Any, methodName: String, vararg parameterTypesAndCallback: Any) {
+    fun hookExecutable(executable: Executable, callback: XC_MethodHook) {
+        val xp = xposed ?: error("XposedInterface is not attached")
+        executable.isAccessible = true
+        xp.hook(executable).intercept { chain ->
+            val argsArray = Array(chain.args.size) { i -> chain.args[i] }
+            val param = XC_MethodHook.MethodHookParam(chain.executable, chain.thisObject, argsArray)
+            callback.beforeHookedMethod(param)
+            if (param.returnEarly) {
+                param.throwable?.let { throw it }
+                return@intercept param.result
+            }
+            try {
+                val res = chain.proceed(param.args)
+                param.result = res
+            } catch (t: Throwable) {
+                param.throwable = t
+            }
+            callback.afterHookedMethod(param)
+            param.throwable?.let { throw it }
+            param.result
+        }
+    }
+
+    @JvmStatic
+    fun executeHook(
+        tagHook: String,
+        lpparam: XC_LoadPackage.LoadPackageParam,
+        clazzOrClassName: Any,
+        methodName: String,
+        vararg parameterTypesAndCallback: Any
+    ) {
         require(clazzOrClassName is Class<*> || (clazzOrClassName is String && clazzOrClassName.isNotEmpty())) {
             "Unsupported type: ${clazzOrClassName::class.simpleName}"
         }
@@ -120,29 +165,18 @@ object XposedUtil {
 
         var successRegister = true
         try {
-            if (Util.getMethod(clazzOrClassName, lpparam.classLoader, methodName, *parameterTypes) == null) {
+            val executable = Util.getMethod(clazzOrClassName, lpparam.classLoader, methodName, *parameterTypes) as? Executable
+            if (executable == null) {
                 xposedError(tag, "Failed to register hook for $classMethodName: class or method was not found")
                 successRegister = false
             } else {
-                if (clazzOrClassName is Class<*>) {
-                    if (methodName.isNotEmpty()) {
-                        XposedHelpers.findAndHookMethod(clazzOrClassName, methodName, *parameterTypes, callback)
-                    } else {
-                        XposedHelpers.findAndHookConstructor(clazzOrClassName, *parameterTypes, callback)
-                    }
-                } else {
-                    if (methodName.isNotEmpty()) {
-                        XposedHelpers.findAndHookMethod(className, lpparam.classLoader, methodName, *parameterTypes, callback)
-                    } else {
-                        XposedHelpers.findAndHookConstructor(className, lpparam.classLoader, *parameterTypes, callback)
-                    }
-                }
+                hookExecutable(executable, callback)
             }
         } catch (e: Throwable) {
             val stackTraceString = e.stackTrace.joinToString("\n") { element ->
                 "at ${element.className}.${element.methodName}(${element.fileName}:${element.lineNumber})"
             }
-            xposedException(tag, "Failed to register hook for $classMethodName: ${e.message}\nStack Trace:\n${stackTraceString}")
+            xposedException(tag, "Failed to register hook for $classMethodName: ${e.message}\nStack Trace:\n$stackTraceString")
             successRegister = false
         }
 
@@ -152,7 +186,13 @@ object XposedUtil {
     }
 
     @JvmStatic
-    fun handleHookException(tag: String, e: Throwable, clazzOrClassName: Any, methodName: String, vararg parameterTypes: Any) {
+    fun handleHookException(
+        tag: String,
+        e: Throwable,
+        clazzOrClassName: Any,
+        methodName: String,
+        vararg parameterTypes: Any
+    ) {
         if (currentLogLevel.level < LogLevel.ERROR.level) {
             return
         }
@@ -162,13 +202,13 @@ object XposedUtil {
         }
 
         val className = if (clazzOrClassName is Class<*>) clazzOrClassName.name else clazzOrClassName as String
-        val classMethodName = this.getClassMethodName(className, methodName, *parameterTypes)
+        val classMethodName = getClassMethodName(className, methodName, *parameterTypes)
         val stackTraceString = e.stackTrace.joinToString("\n") { element ->
             "at ${element.className}.${element.methodName}(${element.fileName}:${element.lineNumber})"
         }
 
         xposedException(
-            tag, "Error occurred while hooking $classMethodName: ${e.message}\nStack Trace:\n${stackTraceString}"
+            tag, "Error occurred while hooking $classMethodName: ${e.message}\nStack Trace:\n$stackTraceString"
         )
     }
 }

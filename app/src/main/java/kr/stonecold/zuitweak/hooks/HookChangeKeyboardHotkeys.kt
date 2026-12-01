@@ -4,11 +4,8 @@ import android.content.Context
 import androidx.core.net.toUri
 import android.content.Intent
 import android.view.KeyEvent
-import de.robv.android.xposed.XC_MethodHook
-import de.robv.android.xposed.XC_MethodReplacement
-import de.robv.android.xposed.XposedHelpers
-import de.robv.android.xposed.callbacks.XC_LoadPackage
 import kr.stonecold.zuitweak.R
+import kr.stonecold.zuitweak.common.*
 import kr.stonecold.zuitweak.common.Constants
 import kr.stonecold.zuitweak.common.LanguageUtil
 import kr.stonecold.zuitweak.common.XposedUtil

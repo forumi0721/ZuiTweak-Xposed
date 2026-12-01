@@ -1,3 +1,6 @@
-# Preserve legacy Xposed entry points and hook classes loaded by the framework.
--keep class de.robv.android.xposed.** { *; }
--keep class kr.stonecold.** { *; }
+# libxposed entrypoint registration and R8 rules from the API documentation.
+-dontwarn io.github.libxposed.annotation.**
+-adaptresourcefilecontents META-INF/xposed/java_init.list
+-keep,allowoptimization,allowobfuscation public class * extends io.github.libxposed.api.XposedModule {
+    public <init>();
+}

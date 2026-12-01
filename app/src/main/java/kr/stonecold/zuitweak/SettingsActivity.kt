@@ -76,13 +76,26 @@ class SettingsActivity : ComponentActivity() {
 fun AppContent(modifier: Modifier = Modifier, activity: Activity? = null) {
     val deviceModel = remember { Constants.deviceModel }
     var region by remember { mutableStateOf("") }
-    val isModuleEnabled by remember { mutableStateOf(SharedPrefsUtil.isInitialized) }
+    var isModuleEnabled by remember { mutableStateOf(SharedPrefsUtil.isInitialized) }
     val context = LocalContext.current
     val categories = HookOptions.getHookOptions(context)
     val isSupportedDevice = (deviceModel == "TB371FC" || deviceModel == "TB320FC")
     var expanded by remember { mutableStateOf(false) }
     var languageMenuExpanded by remember { mutableStateOf(false) }
     var selectedLanguage by remember { mutableStateOf(LanguageUtil.getLanguage()) }
+
+    DisposableEffect(Unit) {
+        val listener: (Boolean) -> Unit = { enabled ->
+            isModuleEnabled = enabled
+        }
+        SharedPrefsUtil.onStatusChanged = listener
+        isModuleEnabled = SharedPrefsUtil.isInitialized
+        onDispose {
+            if (SharedPrefsUtil.onStatusChanged === listener) {
+                SharedPrefsUtil.onStatusChanged = null
+            }
+        }
+    }
 
     LaunchedEffect(Unit) {
         region = Constants.deviceRegion

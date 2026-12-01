@@ -1,8 +1,6 @@
 package kr.stonecold.zuitweak.hooks
 
 import android.content.Context
-import de.robv.android.xposed.callbacks.XC_InitPackageResources
-import de.robv.android.xposed.callbacks.XC_LoadPackage
 import kr.stonecold.zuitweak.common.*
 
 interface IHookBase {

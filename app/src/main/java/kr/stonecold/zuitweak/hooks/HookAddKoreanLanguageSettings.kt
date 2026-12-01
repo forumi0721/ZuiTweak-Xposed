@@ -2,10 +2,6 @@ package kr.stonecold.zuitweak.hooks
 
 import android.R.attr.classLoader
 import android.content.Context
-import de.robv.android.xposed.XC_MethodHook
-import de.robv.android.xposed.XposedHelpers
-import de.robv.android.xposed.callbacks.XC_InitPackageResources
-import de.robv.android.xposed.callbacks.XC_LoadPackage
 import kr.stonecold.zuitweak.R
 import kr.stonecold.zuitweak.common.*
 import java.util.Locale
@@ -121,7 +117,7 @@ class HookAddKoreanLanguageSettings : HookBaseHandleLoadPackage() {
                 try {
                     val result = param.result as String
                     val localeInfo = param.args[0]
-                    val localeInfoClass = localeInfo::class.java
+                    val localeInfoClass = localeInfo!!::class.java
                     val getIdMethod = localeInfoClass.getMethod("getId")
                     val id = getIdMethod.invoke(localeInfo) as String
 

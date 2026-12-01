@@ -2,12 +2,6 @@ package kr.stonecold.zuitweak.hooks
 
 import android.content.Context
 import android.os.Binder
-import android.os.ServiceManager
-import de.robv.android.xposed.XC_MethodHook
-import de.robv.android.xposed.XC_MethodReplacement
-import de.robv.android.xposed.XposedBridge
-import de.robv.android.xposed.XposedHelpers
-import de.robv.android.xposed.callbacks.XC_LoadPackage
 import kr.stonecold.zuitweak.R
 import kr.stonecold.zuitweak.common.*
 
@@ -108,7 +102,7 @@ class HookEnableMultipleSpace : HookBaseHandleLoadPackage() {
             XposedBridge.hookAllConstructors(pmsClass, object : XC_MethodHook() {
                 override fun afterHookedMethod(param: MethodHookParam) {
                     try {
-                        XposedHelpers.setBooleanField(param.thisObject, "mSupportsAppClone", true)
+                        XposedHelpers.setBooleanField(param.thisObject!!, "mSupportsAppClone", true)
                         XposedUtil.xposedDebug(tag, "PackageManagerService.mSupportsAppClone set to true")
                     } catch (e: Throwable) {
                         XposedUtil.handleHookException(tag, e, "PackageManagerService", "<init>")
@@ -130,7 +124,7 @@ class HookEnableMultipleSpace : HookBaseHandleLoadPackage() {
                         val packageName = param.args[0] as? String ?: return -1
                         val label = param.args[1] as? String ?: ""
                         XposedUtil.xposedDebug(tag, "addAppClone called for package: $packageName, label: $label")
-                        return handleAddAppClone(param.thisObject, packageName, label)
+                        return handleAddAppClone(param.thisObject!!, packageName, label)
                     }
                 }
             )
@@ -146,7 +140,7 @@ class HookEnableMultipleSpace : HookBaseHandleLoadPackage() {
                         val packageName = param.args[0] as? String ?: return null
                         val userId = param.args[1] as Int
                         XposedUtil.xposedDebug(tag, "removeAppClone called for package: $packageName, userId: $userId")
-                        handleRemoveAppClone(param.thisObject, packageName, userId)
+                        handleRemoveAppClone(param.thisObject!!, packageName, userId)
                         return null
                     }
                 }
@@ -162,7 +156,7 @@ class HookEnableMultipleSpace : HookBaseHandleLoadPackage() {
                     override fun replaceHookedMethod(param: MethodHookParam): Any? {
                         val packageName = param.args[0] as? String ?: return null
                         val userId = param.args[1] as Int
-                        return getAppCloneLabel(param.thisObject, packageName, userId)
+                        return getAppCloneLabel(param.thisObject!!, packageName, userId)
                     }
                 }
             )
@@ -188,7 +182,8 @@ class HookEnableMultipleSpace : HookBaseHandleLoadPackage() {
     private fun handleAddAppClone(ipmsInstance: Any, packageName: String, label: String): Int {
         val identity = Binder.clearCallingIdentity()
         try {
-            val userManagerService = ServiceManager.getService("user") ?: run {
+            val serviceManagerClass = XposedHelpers.findClass("android.os.ServiceManager", null)
+            val userManagerService = XposedHelpers.callStaticMethod(serviceManagerClass, "getService", "user") ?: run {
                 XposedUtil.xposedDebug(tag, "UserManagerService is null")
                 return -1
             }

@@ -48,8 +48,8 @@ The source code is available on GitHub: [ZuiTweak Source Code](https://github.co
 This project is licensed under the Apache License v2.0. For more details, please refer to the [LICENSE](https://github.com/forumi0721/ZuiTweak/blob/main/LICENSE).
 
 ## Installation Instructions
-1. **Install LSPosed**
-   - ZuiTweak requires LSPosed to be installed first. (Available on rooted devices only)
+1. **Install a compatible Xposed framework**
+   - ZuiTweak uses libxposed API 102 and requires a framework that supports this API.
 2. **Download and Install ZuiTweak**
    - Download the latest version from the [Release Page](https://github.com/forumi0721/ZuiTweak/releases) and install it.
 3. **Activate in LSPosed**

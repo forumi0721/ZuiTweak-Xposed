@@ -1,18 +1,29 @@
 package kr.stonecold.zuitweak.common
 
-import de.robv.android.xposed.XSharedPreferences
+import android.content.SharedPreferences
+import io.github.libxposed.api.XposedInterface
 
 @Suppress("unused")
 object XposedPrefsUtil {
     private const val TAG = "XposedPrefsUtil"
 
-    private val xsp: XSharedPreferences? by lazy {
-        try {
-            XSharedPreferences(Constants.APPLICATION_ID, Constants.PREFS_NAME).apply {
-                makeWorldReadable()
-            }
+    private var xposed: XposedInterface? = null
+    private var remotePrefs: SharedPreferences? = null
+
+    fun attach(xposed: XposedInterface) {
+        if (this.xposed !== xposed) {
+            this.xposed = xposed
+            this.remotePrefs = null
+        }
+    }
+
+    private fun getPrefs(): SharedPreferences? {
+        remotePrefs?.let { return it }
+        val xp = xposed ?: return null
+        return try {
+            xp.getRemotePreferences(Constants.PREFS_NAME).also { remotePrefs = it }
         } catch (t: Throwable) {
-            XposedUtil.xposedDebug(TAG, "Failed to initialize XSharedPreferences: ${t.message}")
+            XposedUtil.xposedDebug(TAG, "Failed to get remote preferences: ${t.message}")
             null
         }
     }
@@ -22,28 +33,13 @@ object XposedPrefsUtil {
     }
 
     fun reload() {
-        val prefs = xsp ?: return
-        try {
-            if (!prefs.file.canRead()) {
-                prefs.makeWorldReadable()
-            }
-            if (prefs.file.canRead() && prefs.hasFileChanged()) {
-                prefs.reload()
-            }
-        } catch (t: Throwable) {
-            XposedUtil.xposedDebug(TAG, "Failed to reload XSharedPreferences: ${t.message}")
-        }
+        // RemotePreferences in libxposed stays synchronized automatically.
     }
 
     @Suppress("UNCHECKED_CAST")
     fun <T> getOptionValue(key: String, defaultValue: T): T {
-        val prefs = xsp ?: return defaultValue
-        reload()
-
+        val prefs = getPrefs() ?: return defaultValue
         return try {
-            if (!prefs.file.canRead()) {
-                return defaultValue
-            }
             when (defaultValue) {
                 is Boolean -> prefs.getBoolean(key, defaultValue) as T
                 is Int -> prefs.getInt(key, defaultValue) as T

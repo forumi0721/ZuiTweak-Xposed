@@ -2,8 +2,6 @@ package kr.stonecold.zuitweak.hooks
 
 import android.annotation.SuppressLint
 import android.content.res.Resources
-import android.content.res.XModuleResources
-import de.robv.android.xposed.callbacks.XC_InitPackageResources
 import kr.stonecold.zuitweak.R
 import kr.stonecold.zuitweak.XposedInit
 import kr.stonecold.zuitweak.common.*

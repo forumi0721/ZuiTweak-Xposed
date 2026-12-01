@@ -3,9 +3,6 @@ package kr.stonecold.zuitweak.hooks
 import android.app.Activity
 import android.os.Bundle
 import android.view.Window
-import de.robv.android.xposed.XC_MethodHook
-import de.robv.android.xposed.XC_MethodReplacement
-import de.robv.android.xposed.callbacks.XC_LoadPackage
 import kr.stonecold.zuitweak.R
 import kr.stonecold.zuitweak.common.*
 

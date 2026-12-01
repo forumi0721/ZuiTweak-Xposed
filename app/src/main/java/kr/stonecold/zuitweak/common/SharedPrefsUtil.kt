@@ -1,52 +1,79 @@
 package kr.stonecold.zuitweak.common
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
 import androidx.core.content.edit
+import io.github.libxposed.service.XposedService
+import io.github.libxposed.service.XposedServiceHelper
 import kr.stonecold.zuitweak.HookOption
 
 @Suppress("unused")
 object SharedPrefsUtil {
     private const val TAG = "SharedPrefsUtil"
-    private lateinit var sharedPreferences: SharedPreferences
+    private var sharedPreferences: SharedPreferences? = null
+    private var xposedService: XposedService? = null
+    private var hasRegisteredListener: Boolean = false
 
     var isInitialized: Boolean = false
         private set
 
-    @SuppressLint("WorldReadableFiles")
+    var onStatusChanged: ((Boolean) -> Unit)? = null
+
+    fun registerServiceListener() {
+        if (hasRegisteredListener) {
+            return
+        }
+        hasRegisteredListener = true
+
+        XposedServiceHelper.registerListener(object : XposedServiceHelper.OnServiceListener {
+            override fun onServiceBind(service: XposedService) {
+                Log.d(TAG, "XposedService bound successfully. Framework: ${service.frameworkName} ${service.frameworkVersion}")
+                xposedService = service
+                try {
+                    sharedPreferences = service.getRemotePreferences(Constants.PREFS_NAME)
+                    isInitialized = true
+                    onStatusChanged?.invoke(true)
+                } catch (t: Throwable) {
+                    Log.e(TAG, "Failed to getRemotePreferences from XposedService: ${t.message}", t)
+                    isInitialized = false
+                    onStatusChanged?.invoke(false)
+                }
+            }
+
+            override fun onServiceDied(service: XposedService) {
+                Log.w(TAG, "XposedService died")
+                xposedService = null
+                sharedPreferences = null
+                isInitialized = false
+                onStatusChanged?.invoke(false)
+            }
+        })
+    }
+
     fun init(context: Context) {
-        if (isInitialized && ::sharedPreferences.isInitialized) {
+        registerServiceListener()
+        if (isInitialized && sharedPreferences != null) {
             return
         }
 
-        try {
+        // Fallback for reading when service is not bound yet or offline
+        if (sharedPreferences == null) {
             val targetContext = context.applicationContext ?: context
-            @Suppress("DEPRECATION")
-            sharedPreferences = targetContext.getSharedPreferences(Constants.PREFS_NAME, Context.MODE_WORLD_READABLE)
-            isInitialized = true
-        } catch (e: SecurityException) {
-            Log.d(TAG, "Module disabled or xposedsharedprefs inactive: ${e.message}")
-            isInitialized = false
-        } catch (e: Exception) {
-            Log.d(TAG, "Module disabled due to an exception: ${e.message}")
-            isInitialized = false
+            sharedPreferences = targetContext.getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE)
         }
     }
 
     fun syncOptions(options: List<HookOption>, isSupportedDevice: Boolean) {
-        if (!isInitialized) {
-            return
-        }
+        val prefs = sharedPreferences ?: return
 
-        sharedPreferences.edit(commit = true) {
+        prefs.edit(commit = true) {
             for (option in options) {
                 if (!isSupportedDevice || !option.isEnabledOption) {
-                    if (sharedPreferences.contains(option.key)) {
+                    if (prefs.contains(option.key)) {
                         remove(option.key)
                     }
-                } else if (!sharedPreferences.contains(option.key)) {
+                } else if (!prefs.contains(option.key)) {
                     putBoolean(option.key, option.defaultEnabled)
                 }
             }
@@ -55,26 +82,24 @@ object SharedPrefsUtil {
 
     @Suppress("UNCHECKED_CAST")
     fun <T> getOptionValue(key: String, defaultValue: T): T {
-        if (!isInitialized) {
-            throw UninitializedPropertyAccessException("SharedPrefsUtil has not been initialized. Call init(context) first.")
-        }
+        val prefs = sharedPreferences
+            ?: throw UninitializedPropertyAccessException("SharedPrefsUtil has not been initialized. Call init(context) first.")
 
         return when (defaultValue) {
-            is Boolean -> sharedPreferences.getBoolean(key, defaultValue) as T
-            is Int -> sharedPreferences.getInt(key, defaultValue) as T
-            is Float -> sharedPreferences.getFloat(key, defaultValue) as T
-            is Long -> sharedPreferences.getLong(key, defaultValue) as T
-            is String -> (sharedPreferences.getString(key, defaultValue) ?: defaultValue) as T
+            is Boolean -> prefs.getBoolean(key, defaultValue) as T
+            is Int -> prefs.getInt(key, defaultValue) as T
+            is Float -> prefs.getFloat(key, defaultValue) as T
+            is Long -> prefs.getLong(key, defaultValue) as T
+            is String -> (prefs.getString(key, defaultValue) ?: defaultValue) as T
             else -> throw IllegalArgumentException("Unsupported type.")
         }
     }
 
     fun <T> setOptionValue(key: String, value: T) {
-        if (!isInitialized) {
-            throw UninitializedPropertyAccessException("SharedPrefsUtil has not been initialized. Call init(context) first.")
-        }
+        val prefs = sharedPreferences
+            ?: throw UninitializedPropertyAccessException("SharedPrefsUtil has not been initialized. Call init(context) first.")
 
-        sharedPreferences.edit(commit = true) {
+        prefs.edit(commit = true) {
             when (value) {
                 is Boolean -> putBoolean(key, value)
                 is Int -> putInt(key, value)
@@ -87,31 +112,28 @@ object SharedPrefsUtil {
     }
 
     fun deleteOptionValue(key: String) {
-        if (!isInitialized) {
-            throw UninitializedPropertyAccessException("SharedPrefsUtil has not been initialized. Call init(context) first.")
-        }
+        val prefs = sharedPreferences
+            ?: throw UninitializedPropertyAccessException("SharedPrefsUtil has not been initialized. Call init(context) first.")
 
-        if (sharedPreferences.contains(key)) {
-            sharedPreferences.edit(commit = true) {
+        if (prefs.contains(key)) {
+            prefs.edit(commit = true) {
                 remove(key)
             }
         }
     }
 
     fun getAllOptions(): Map<String, *> {
-        if (!isInitialized) {
-            throw UninitializedPropertyAccessException("SharedPrefsUtil has not been initialized. Call init(context) first.")
-        }
+        val prefs = sharedPreferences
+            ?: throw UninitializedPropertyAccessException("SharedPrefsUtil has not been initialized. Call init(context) first.")
 
-        return sharedPreferences.all
+        return prefs.all
     }
 
     fun clearAllOptions() {
-        if (!isInitialized) {
-            throw UninitializedPropertyAccessException("SharedPrefsUtil has not been initialized. Call init(context) first.")
-        }
+        val prefs = sharedPreferences
+            ?: throw UninitializedPropertyAccessException("SharedPrefsUtil has not been initialized. Call init(context) first.")
 
-        sharedPreferences.edit(commit = true) {
+        prefs.edit(commit = true) {
             clear()
         }
     }

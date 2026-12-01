@@ -1,0 +1,12 @@
+android
+com.android.systemui
+com.zui.launcher
+com.zui.desktoplauncher
+com.android.settings
+com.lenovo.penservice
+com.zui.camera
+com.android.documentsui
+com.zui.game.service
+com.android.packageinstaller
+com.android.permissioncontroller
+com.zui.safecenter

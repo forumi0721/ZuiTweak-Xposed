@@ -1,7 +1,6 @@
 package kr.stonecold.zuitweak.hooks
 
 import android.animation.ArgbEvaluator
-import android.app.AndroidAppHelper
 import android.app.Application
 import android.content.Context
 import android.content.pm.PackageManager
@@ -16,11 +15,6 @@ import android.view.View
 import android.view.ViewGroup.MarginLayoutParams
 import android.widget.FrameLayout
 import android.widget.ImageView
-import com.android.internal.util.ContrastColorUtil
-import de.robv.android.xposed.XC_MethodHook
-import de.robv.android.xposed.XC_MethodReplacement
-import de.robv.android.xposed.XposedHelpers
-import de.robv.android.xposed.callbacks.XC_LoadPackage
 import kr.stonecold.zuitweak.R
 import kr.stonecold.zuitweak.common.*
 
@@ -245,7 +239,8 @@ class HookChangeNotificationIcon : HookBaseHandleLoadPackage() {
                     } else {
                         orgColor
                     }
-                    val fgColor = ContrastColorUtil.resolveContrastColor(getSystemUiContext(), 0, bgColor, !isDark)
+                    val contrastColorUtil = XposedHelpers.findClass("com.android.internal.util.ContrastColorUtil", lpparam.classLoader)
+                    val fgColor = XposedHelpers.callStaticMethod(contrastColorUtil, "resolveContrastColor", getSystemUiContext(), 0, bgColor, !isDark) as Int
 
                     val cachingIconView = XposedHelpers.findClass("com.android.internal.widget.CachingIconView", lpparam.classLoader)
                     XposedHelpers.callMethod(cachingIconView, "setBackgroundColor", fgColor)
