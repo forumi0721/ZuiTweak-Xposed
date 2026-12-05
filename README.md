@@ -18,11 +18,9 @@
   8. **앱 강제 종료 기능 비활성화:** App Switcher에서 제거 시 앱이 강제 종료되지 않도록 합니다. (Unfuck Zui 기능)
 
 - **ROW 전용**
-  1. **Multiple Space 기능 활성화:** ROW 기반 롬에서 Multiple Space 기능을 활성화합니다.
-     * 주의: [ZuiTweak-magisk](https://github.com/forumi0721/ZuiTweak-magisk) 설치 필요
-  2. **WLAN 핫스팟 기능 활성화:** WLAN 핫스팟 기능을 활성화합니다.
-  3. **Smart Split 기능 활성화:** Smart Split 기능을 활성화합니다.
-  4. **배터리 전력 소비 경고 활성화:** 배터리 전력 소비 경고 기능을 활성화합니다.
+  1. **WLAN 핫스팟 기능 활성화:** WLAN 핫스팟 기능을 활성화합니다.
+  2. **Smart Split 기능 활성화:** Smart Split 기능을 활성화합니다.
+  3. **배터리 전력 소비 경고 활성화:** 배터리 전력 소비 경고 기능을 활성화합니다.
 
 - **PRC 전용**
   1. **한국어 설정 활성화:** PRC 기반 롬에서 설정 화면에서 한국어 선택이 가능하도록 합니다.

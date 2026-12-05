@@ -63,8 +63,6 @@
     <string name="hook_enable_hotspot_desc">핫스팟 기능을 활성화 합니다.</string>
     <string name="hook_enable_wifidirect_title">Wifi Direct 활성화</string>
     <string name="hook_enable_wifidirect_desc">Wifi Direct 기능을 활성화 합니다.</string>
-    <string name="hook_enable_multiple_space_title">Multiple Space 활성화</string>
-    <string name="hook_enable_multiple_space_desc">글로벌롬에서 Multiple Space를 활성화합니다. (ZuiTweak-magisk 필요)</string>
     <string name="hook_enable_one_vision_smart_rotation_title">Smart Rotation 활성화</string>
     <string name="hook_enable_one_vision_smart_rotation_desc">One Vision의 Smart Rotation 기능을 활성화 합니다. (Smart Split 대체)</string>
     <string name="hook_enable_one_vision_smart_split_title">Smart Split 활성화</string>

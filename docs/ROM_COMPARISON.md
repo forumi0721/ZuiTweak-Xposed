@@ -68,7 +68,6 @@ public static boolean isPrcVersion() {
 
 | 기능 | 클래스 / 메서드 | 게이팅 | 대응 훅 |
 |---|---|---|---|
-| Multiple Space / 앱 클론 | `applications/LenovoAppHeaderPreferenceController.initAppEntryList()` — `isPrcVersion() && AppCloneUtils.supportsAppClone()` | PRC 전용 | `HookEnableMultipleSpace` (ROW) |
 | 멀티앱 검색 항목 | `applications/LenovoAppDashboardFragment.getRawDataToIndex()` — `isPrcVersion()` | PRC 전용 | 위 훅과 함께 처리 |
 | 스마트 스플릿 / 패럴렐 월드 | `onevision/OneVisionSettingsFragment.initView()`, `onevision/EmbeddingAppFragment` | PRC/ROW 분기 | `HookEnableOneVisionSmartSplit` (ROW) |
 | 배터리 과열 알림 | `battery/ZuiBatteryOverheatPreferenceController.getAvailabilityStatus()` — `isRowVersion()?3:0` | PRC 전용 | `HookEnableBatteryOverheatNotify` (ROW) |
@@ -347,7 +346,7 @@ public static boolean isPrcVersion() {
 ### 현재 등록된 훅 (`HookManager.kt`)
 
 - **COMMON**: 카메라 무음, 잠금화면 바로가기 제거, 전원종료 메시지 제거, 핫스팟, WiFi Direct, 키보드 단축키, 키보드 단축키 메뉴 비활성화, 숨겨진 디스플레이 설정, 게임서비스 아이콘, 자동 펜 버튼
-- **ROW**: Multiple Space, 배터리 과열 알림, 스마트 스플릿
+- **ROW**: 배터리 과열 알림, 스마트 스플릿
 - **PRC**: 한국어 추가, 런처 온라인 검색 제거, DocumentsUI 크래시 수정, 학습 런처 비활성화, PRC 정보 제거, 스마트 로테이션
 - **DEVICE**: 펜 서비스(TB371FC)
 - **UNFUCKZUI**: 알림 아이콘, Dolby Atmos, 앱 강제종료, 바이러스 스캔, 패키지 설치관리자, 권한 컨트롤러

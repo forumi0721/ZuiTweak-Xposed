@@ -18,11 +18,9 @@
   8. **Disable Force Stop for Apps:** Prevents apps from being forcibly stopped when removed from the App Switcher. (Unfuck Zui feature)
 
 - **ROW**
-  1. **Enable Multiple Space:** Enables the Multiple Space feature on ROW-based ROMs.
-     * Note: Requires installation of [ZuiTweak-magisk](https://github.com/forumi0721/ZuiTweak-magisk).
-  2. **Enable WLAN Hotspot:** Enables the WLAN Hotspot feature.
-  3. **Enable Smart Split:** Enables the Smart Split feature.
-  4. **Enable Battery Power Consumption Warning:** Enables the battery power consumption warning feature.
+  1. **Enable WLAN Hotspot:** Enables the WLAN Hotspot feature.
+  2. **Enable Smart Split:** Enables the Smart Split feature.
+  3. **Enable Battery Power Consumption Warning:** Enables the battery power consumption warning feature.
 
 - **PRC**
   1. **Enable Korean Language Setting:** Allows selecting the Korean language in the settings on PRC-based ROMs.

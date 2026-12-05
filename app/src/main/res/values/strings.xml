@@ -63,8 +63,6 @@
     <string name="hook_enable_hotspot_desc">Enables the hotspot feature.</string>
     <string name="hook_enable_wifidirect_title">Enable Wifi Direct</string>
     <string name="hook_enable_wifidirect_desc">Enable the Wifi Direct feature.</string>
-    <string name="hook_enable_multiple_space_title">Enable Multiple Space</string>
-    <string name="hook_enable_multiple_space_desc">Enables Multiple Space on Global ROM. (Requires ZuiTweak-magisk)</string>
     <string name="hook_enable_one_vision_smart_rotation_title">Enable Smart Rotation</string>
     <string name="hook_enable_one_vision_smart_rotation_desc">Enables One Vision\'s Smart Rotation feature. (Replaces Smart Split)</string>
     <string name="hook_enable_one_vision_smart_split_title">Enable Smart Split</string>
