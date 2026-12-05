@@ -3,8 +3,9 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
-val updateToken = providers.environmentVariable("ANDROID_RELEASE_READ_TOKEN").orElse("").get().trim()
-val releaseRepository = providers.environmentVariable("ANDROID_RELEASE_REPOSITORY").orElse("").get().trim()
+val publicBuild = providers.gradleProperty("publicBuild").map(String::toBooleanStrict).orElse(false).get()
+val updateToken = if (publicBuild) "" else providers.environmentVariable("ANDROID_RELEASE_READ_TOKEN").orElse("").get().trim()
+val releaseRepository = if (publicBuild) "" else providers.environmentVariable("ANDROID_RELEASE_REPOSITORY").orElse("").get().trim()
 require(releaseRepository.isEmpty() || releaseRepository.matches(Regex("[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+"))) { "Invalid ANDROID_RELEASE_REPOSITORY" }
 val escapedUpdateToken = updateToken.replace("\\", "\\\\").replace("\"", "\\\"")
 
@@ -16,6 +17,8 @@ require(appVersionParts.size == 3 && appVersionParts.all { it in 0..999 }) {
 val computedVersionCode = appVersionParts[0] * 1_000_000 + appVersionParts[1] * 1_000 + appVersionParts[2]
 
 android {
+    sourceSets.getByName("main").kotlin.directories.add(if (publicBuild) "src/public/java" else "src/private/java")
+    if (publicBuild) sourceSets.getByName("main").assets.directories.add("src/public/assets")
     namespace = "kr.stonecold.zuitweak"
     compileSdk {
         version = release(37) {
