@@ -3,7 +3,10 @@ package kr.stonecold.zuitweak
 import androidx.compose.runtime.Composable
 
 @Composable
-fun AppUpdateEffect(repoSlug: String = "") = Unit
+fun AppUpdateEffect() = Unit
 
 @Composable
-fun AppUpdateCard(repoSlug: String = "", autoCheck: Boolean = true) = Unit
+fun AppUpdateCard(autoCheck: Boolean = true) = Unit
+
+@Composable
+fun AppUpdateMenuDialog(visible: Boolean, onDismiss: () -> Unit) = Unit

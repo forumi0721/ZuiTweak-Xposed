@@ -9,23 +9,28 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.background
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kr.stonecold.zuitweak.hooks.HookMenuCategory
+import kr.stonecold.zuitweak.ui.components.AppPageHeader
+import kr.stonecold.zuitweak.ui.components.AppTabItem
+import kr.stonecold.zuitweak.ui.components.SectionHeader
+import kr.stonecold.zuitweak.ui.components.SettingSwitchCard
+import kr.stonecold.zuitweak.ui.components.StatusBanner
+import kr.stonecold.zuitweak.ui.components.StatusTone
+import kr.stonecold.zuitweak.ui.components.SwipeableTabScaffold
+import kr.stonecold.zuitweak.ui.theme.AppSpacing
 import kr.stonecold.zuitweak.ui.theme.ZuiTweakTheme
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
@@ -41,6 +46,7 @@ class SettingsActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
 
         initializeLanguage(this)
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -72,17 +78,18 @@ class SettingsActivity : ComponentActivity() {
 
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppContent(modifier: Modifier = Modifier, activity: Activity? = null) {
     val deviceModel = remember { Constants.deviceModel }
     var region by remember { mutableStateOf("") }
     var isModuleEnabled by remember { mutableStateOf(SharedPrefsUtil.isInitialized) }
     val context = LocalContext.current
-    val categories = HookOptions.getHookOptions(context)
+    var categoryGroups by remember { mutableStateOf<List<HookCategoryGroup>>(emptyList()) }
     val isSupportedDevice = (deviceModel == "TB371FC" || deviceModel == "TB320FC")
     var expanded by remember { mutableStateOf(false) }
     var languageMenuExpanded by remember { mutableStateOf(false) }
-    var selectedLanguage by remember { mutableStateOf(LanguageUtil.getLanguage()) }
+    var showUpdateDialog by remember { mutableStateOf(false) }
 
     DisposableEffect(Unit) {
         val listener: (Boolean) -> Unit = { enabled ->
@@ -99,184 +106,217 @@ fun AppContent(modifier: Modifier = Modifier, activity: Activity? = null) {
 
     LaunchedEffect(Unit) {
         region = Constants.deviceRegion
-    }
-
-    LaunchedEffect(categories, isSupportedDevice, isModuleEnabled) {
-        if (isModuleEnabled) {
-            SharedPrefsUtil.syncOptions(categories.flatMap { it.second }, isSupportedDevice)
+        categoryGroups = withContext(Dispatchers.IO) {
+            HookOptions.getHookCategoryGroups(context)
         }
     }
 
-    LazyColumn(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.Top,
-        horizontalAlignment = Alignment.Start
-    ) {
-        item {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column {
-                    Text(
-                        text = stringResource(id = R.string.app_title),
-                        fontSize = 30.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Row {
-                        Spacer(modifier = Modifier.width(16.dp))
-                        Text(
-                            text = stringResource(id = R.string.by_stonecold),
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Normal
+    LaunchedEffect(categoryGroups, isSupportedDevice, isModuleEnabled) {
+        if (isModuleEnabled) {
+            SharedPrefsUtil.syncOptions(categoryGroups.flatMap { it.options }, isSupportedDevice)
+        }
+    }
+
+    val commonLabel = stringResource(id = R.string.hook_menu_category_common)
+    val regionDeviceLabel = when (region) {
+        "PRC" -> stringResource(id = R.string.hook_menu_category_prc)
+        "ROW" -> stringResource(id = R.string.hook_menu_category_row)
+        else -> stringResource(id = R.string.hook_menu_category_device)
+    }
+    val unfuckZuiLabel = stringResource(id = R.string.hook_menu_category_unfuckzui)
+    val tabs = remember(commonLabel, regionDeviceLabel, unfuckZuiLabel) {
+        listOf(
+            AppTabItem(id = "common", label = commonLabel),
+            AppTabItem(id = "region_device", label = regionDeviceLabel),
+            AppTabItem(id = "unfuckzui", label = unfuckZuiLabel),
+        )
+    }
+
+    val commonGroups = categoryGroups.filter { it.category == HookMenuCategory.COMMON }
+    val regionDeviceGroups = categoryGroups.filter { group ->
+        when (group.category) {
+            HookMenuCategory.PRC -> region != "ROW"
+            HookMenuCategory.ROW -> region != "PRC"
+            HookMenuCategory.DEVICE, HookMenuCategory.DEVELOPMENT -> true
+            else -> false
+        }
+    }
+    val unfuckZuiGroups = categoryGroups.filter { it.category == HookMenuCategory.UNFUCKZUI }
+
+    AppUpdateMenuDialog(
+        visible = showUpdateDialog,
+        onDismiss = { showUpdateDialog = false },
+    )
+
+    SwipeableTabScaffold(
+        tabs = tabs,
+        modifier = modifier,
+        topBar = {
+            TopAppBar(
+                title = { Text(text = stringResource(id = R.string.app_title)) },
+                actions = {
+                    Box {
+                        IconButton(onClick = { expanded = true }) {
+                            Icon(imageVector = Icons.Default.MoreVert, contentDescription = "Menu")
+                        }
+                        DropdownMenu(
+                            expanded = expanded,
+                            onDismissRequest = { expanded = false },
+                            offset = DpOffset(x = (-8).dp, y = 0.dp)
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(id = R.string.settings_view)) },
+                                onClick = {
+                                    expanded = false
+                                    val intent = Intent(context, SettingsViewActivity::class.java)
+                                    context.startActivity(intent)
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(id = R.string.language)) },
+                                onClick = {
+                                    expanded = false
+                                    languageMenuExpanded = true
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("앱 업데이트") },
+                                onClick = {
+                                    expanded = false
+                                    showUpdateDialog = true
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(id = R.string.exit)) },
+                                onClick = { activity?.finish() }
+                            )
+                        }
+                        DropdownMenu(
+                            expanded = languageMenuExpanded,
+                            onDismissRequest = { languageMenuExpanded = false },
+                            offset = DpOffset(x = (-8).dp, y = 0.dp)
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text(text = stringResource(id = R.string.korean)) },
+                                onClick = {
+                                    LanguageUtil.setLanguage("ko")
+                                    updateLanguage(context, "ko")
+                                    languageMenuExpanded = false
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text(text = stringResource(id = R.string.english)) },
+                                onClick = {
+                                    LanguageUtil.setLanguage("en")
+                                    updateLanguage(context, "en")
+                                    languageMenuExpanded = false
+                                }
+                            )
+                        }
+                    }
+                },
+            )
+        },
+    ) { pageIndex, padding ->
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding),
+            contentPadding = PaddingValues(
+                horizontal = AppSpacing.ScreenHorizontal,
+                vertical = AppSpacing.ScreenVertical,
+            ),
+            verticalArrangement = Arrangement.spacedBy(AppSpacing.CardSpacing),
+        ) {
+            when (pageIndex) {
+                0 -> {
+                    item {
+                        AppPageHeader(
+                            title = stringResource(id = R.string.app_title),
+                            subtitle = stringResource(id = R.string.device_info_description),
                         )
                     }
-                }
-                Spacer(modifier = Modifier.weight(1f))
-
-                Box(modifier = Modifier.align(Alignment.CenterVertically)) {
-
-                    // 메뉴 버튼 추가
-                    IconButton(onClick = { expanded = true }) {
-                        Icon(imageVector = Icons.Default.MoreVert, contentDescription = "Menu")
+                    item {
+                        val statusText = buildString {
+                            append("${stringResource(id = R.string.device_model)} $deviceModel")
+                            append(" · ")
+                            append("${stringResource(id = R.string.region)} ${region.ifBlank { "-" }}")
+                            append("\n")
+                            append("${stringResource(id = R.string.module_status)} ")
+                            append(
+                                if (isModuleEnabled) stringResource(id = R.string.enabled)
+                                else stringResource(id = R.string.disabled)
+                            )
+                            if (!isSupportedDevice) {
+                                append("\n")
+                                append(stringResource(id = R.string.unsupported_device))
+                            }
+                        }
+                        StatusBanner(
+                            message = statusText,
+                            tone = when {
+                                !isSupportedDevice || !isModuleEnabled -> StatusTone.Warning
+                                region == "UNKNOWN" -> StatusTone.Warning
+                                else -> StatusTone.Success
+                            },
+                        )
                     }
-
-                    // 드롭다운 메뉴
-                    DropdownMenu(
-                        expanded = expanded,
-                        onDismissRequest = { expanded = false },
-                        offset = DpOffset(x = (-8).dp, y = 0.dp)
-                    ) {
-                        DropdownMenuItem(
-                            text = { Text(stringResource(id = R.string.settings_view)) },
-                            onClick = {
-                                expanded = false
-                                val intent = Intent(context, SettingsViewActivity::class.java)
-                                context.startActivity(intent)
-                            })
-
-                        DropdownMenuItem(
-                            text = { Text(stringResource(id = R.string.language)) },
-                            onClick = {
-                                expanded = false
-                                languageMenuExpanded = true
-                            })
-
-                        DropdownMenuItem(
-                            text = { Text(stringResource(id = R.string.exit)) },
-                            onClick = {
-                                activity?.finish()
-                            })
+                    item {
+                        StatusBanner(
+                            message = "${stringResource(id = R.string.feature_not_guaranteed)}\n${stringResource(id = R.string.imported_settings)}",
+                            tone = StatusTone.Neutral,
+                        )
                     }
-
-                    // 언어 선택을 위한 드롭다운 메뉴
-                    DropdownMenu(
-                        expanded = languageMenuExpanded,
-                        onDismissRequest = { languageMenuExpanded = false },
-                        offset = DpOffset(x = (-8).dp, y = 0.dp)
-                    ) {
-                        DropdownMenuItem(
-                            text = { Text(text = stringResource(id = R.string.korean)) },
-                            onClick = {
-                                selectedLanguage = "ko"
-                                LanguageUtil.setLanguage("ko")
-                                updateLanguage(context, "ko")
-                                languageMenuExpanded = false
-                            })
-
-                        DropdownMenuItem(
-                            text = { Text(text = stringResource(id = R.string.english)) },
-                            onClick = {
-                                selectedLanguage = "en"
-                                LanguageUtil.setLanguage("en")
-                                updateLanguage(context, "en")
-                                languageMenuExpanded = false
-                            })
+                    commonGroups.forEach { group ->
+                        item(key = "header_${group.category.name}") {
+                            SectionHeader(title = group.title)
+                        }
+                        items(group.options, key = { it.key }) { option ->
+                            OptionItem(
+                                context = context,
+                                option = option.copy(isEnabledOption = isSupportedDevice && option.isEnabledOption),
+                            )
+                        }
+                    }
+                    item {
+                        ConfigSection(context = context)
                     }
                 }
-            }
-
-            Text(
-                text = stringResource(id = R.string.device_info_description),
-                fontSize = 18.sp,
-                modifier = Modifier.padding(start = 8.dp, top = 8.dp, bottom = 16.dp)
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = stringResource(id = R.string.information),
-                fontSize = 26.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color.White,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(4.dp))
-                    .background(MaterialTheme.colorScheme.primary)
-                    .padding(8.dp)
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = "${stringResource(id = R.string.device_model)} $deviceModel",
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Medium,
-                modifier = Modifier.padding(bottom = 16.dp)
-            )
-            if (deviceModel != "TB371FC" && deviceModel != "TB320FC") {
-                Row {
-                    Spacer(modifier = Modifier.width(16.dp))
-                    Text(
-                        text = stringResource(id = R.string.unsupported_device),
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.Red,
-                        modifier = Modifier.padding(bottom = 16.dp)
-                    )
+                1 -> {
+                    item {
+                        AppPageHeader(
+                            title = regionDeviceLabel,
+                            subtitle = "${stringResource(id = R.string.device_model)} $deviceModel · ${stringResource(id = R.string.region)} ${region.ifBlank { "-" }}",
+                        )
+                    }
+                    regionDeviceGroups.forEach { group ->
+                        item(key = "header_${group.category.name}") {
+                            SectionHeader(title = group.title)
+                        }
+                        items(group.options, key = { it.key }) { option ->
+                            OptionItem(
+                                context = context,
+                                option = option.copy(isEnabledOption = isSupportedDevice && option.isEnabledOption),
+                            )
+                        }
+                    }
+                }
+                else -> {
+                    item {
+                        AppPageHeader(
+                            title = unfuckZuiLabel,
+                        )
+                    }
+                    unfuckZuiGroups.forEach { group ->
+                        items(group.options, key = { it.key }) { option ->
+                            OptionItem(
+                                context = context,
+                                option = option.copy(isEnabledOption = isSupportedDevice && option.isEnabledOption),
+                            )
+                        }
+                    }
                 }
             }
-            Row(
-                modifier = Modifier.padding(bottom = 16.dp)
-            ) {
-                Text(
-                    text = stringResource(id = R.string.region),
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    text = region,
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = if (region == "UNKNOWN") Color.Red else MaterialTheme.colorScheme.onSurface
-                )
-            }
-            Row(
-                modifier = Modifier.padding(bottom = 16.dp)
-            ) {
-                Text(
-                    text = stringResource(id = R.string.module_status),
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Medium
-                )
-                Text(
-                    text = if (isModuleEnabled) stringResource(id = R.string.enabled) else stringResource(id = R.string.disabled),
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = if (isModuleEnabled) MaterialTheme.colorScheme.onSurface else Color.Red
-                )
-            }
-        }
-
-        items(categories) { (category, options) ->
-            CategorySection(category = category, options = options.map { it.copy(isEnabledOption = isSupportedDevice && it.isEnabledOption) }, context = context)
-        }
-
-        item {
-            ConfigSection(context = context)
-            Spacer(modifier = Modifier.height(8.dp))
-            NoticeSection()
-            Spacer(modifier = Modifier.height(8.dp))
-            AppUpdateCard()
         }
     }
 }
@@ -285,75 +325,28 @@ fun AppContent(modifier: Modifier = Modifier, activity: Activity? = null) {
 fun ConfigSection(context: Context) {
     var isIconHidden by remember { mutableStateOf(isLauncherIconHidden(context)) }
 
-    Column(modifier = Modifier.padding(vertical = 8.dp)) {
-        Text(
-            text = stringResource(id = R.string.settings),
-            fontSize = 26.sp,
-            fontWeight = FontWeight.Bold,
-            color = Color.White,
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(4.dp))
-                .background(MaterialTheme.colorScheme.primary)
-                .padding(8.dp)
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 8.dp)
-        ) {
-            Text(
-                text = stringResource(id = R.string.hide_launcher_icon),
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold
-            )
-            Spacer(modifier = Modifier.weight(1f))
-            Switch(
-                checked = isIconHidden,
-                onCheckedChange = {
-                    isIconHidden = it
-                    setLauncherIconHidden(context, it)
-                    Toast.makeText(context, getString(context, R.string.settings_changed), Toast.LENGTH_LONG).show()
-                }
-            )
-        }
-        Text(
-            text = stringResource(id = R.string.hide_icon_description),
-            fontSize = 16.sp,
-            modifier = Modifier.padding(start = 8.dp)
+    Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.CardSpacing)) {
+        SectionHeader(title = stringResource(id = R.string.settings))
+        SettingSwitchCard(
+            title = stringResource(id = R.string.hide_launcher_icon),
+            description = stringResource(id = R.string.hide_icon_description),
+            checked = isIconHidden,
+            onCheckedChange = {
+                isIconHidden = it
+                setLauncherIconHidden(context, it)
+                Toast.makeText(context, getString(context, R.string.settings_changed), Toast.LENGTH_LONG).show()
+            },
         )
     }
 }
 
 @Composable
 fun NoticeSection() {
-    Column(modifier = Modifier.padding(vertical = 8.dp)) {
-        Text(
-            text = stringResource(id = R.string.notice),
-            fontSize = 26.sp,
-            fontWeight = FontWeight.Bold,
-            color = Color.White,
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(4.dp))
-                .background(MaterialTheme.colorScheme.primary)
-                .padding(8.dp)
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = stringResource(id = R.string.feature_not_guaranteed),
-            fontSize = 20.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(start = 8.dp)
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = stringResource(id = R.string.imported_settings),
-            fontSize = 20.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(start = 8.dp)
+    Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.CardSpacing)) {
+        SectionHeader(title = stringResource(id = R.string.notice))
+        StatusBanner(
+            message = "${stringResource(id = R.string.feature_not_guaranteed)}\n${stringResource(id = R.string.imported_settings)}",
+            tone = StatusTone.Neutral,
         )
     }
 }
@@ -415,19 +408,8 @@ fun setLauncherIconHidden(context: Context, hidden: Boolean) {
 
 @Composable
 fun CategorySection(category: String, options: List<HookOption>, context: Context) {
-    Column(modifier = Modifier.padding(vertical = 8.dp)) {
-        Text(
-            text = category,
-            fontSize = 26.sp,
-            fontWeight = FontWeight.Bold,
-            color = Color.White,
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(4.dp))
-                .background(MaterialTheme.colorScheme.primary)
-                .padding(8.dp)
-        )
-        Spacer(modifier = Modifier.height(8.dp))
+    Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.CardSpacing)) {
+        SectionHeader(title = category)
         options.forEach { option ->
             OptionItem(context = context, option = option)
         }
@@ -443,39 +425,23 @@ fun OptionItem(context: Context, option: HookOption, modifier: Modifier = Modifi
         SharedPrefsUtil.isInitialized && option.isEnabledOption
     }
 
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp)
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = option.title,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold
-            )
-            Spacer(modifier = Modifier.weight(1f))
-            Switch(
-                checked = isChecked,
-                onCheckedChange = {
-                    isChecked = it
-                    if (SharedPrefsUtil.isInitialized) {
-                        SharedPrefsUtil.setOptionValue(option.key, isChecked)
-                    } else {
-                        Toast.makeText(context, getString(context, R.string.settings_changed), Toast.LENGTH_LONG).show()
-                    }
-                },
-                enabled = isEnabled
-            )
-        }
-        Text(
-            text = option.description,
-            fontSize = 16.sp,
-            modifier = Modifier.padding(start = 8.dp)
-        )
-    }
+    SettingSwitchCard(
+        title = option.title,
+        description = option.description,
+        supportingText = option.targetText.takeIf { it.isNotBlank() },
+        errorText = if (!isEnabled && option.unavailableReason != null) option.unavailableReason else null,
+        checked = isChecked,
+        enabled = isEnabled,
+        modifier = modifier,
+        onCheckedChange = {
+            isChecked = it
+            if (SharedPrefsUtil.isInitialized) {
+                SharedPrefsUtil.setOptionValue(option.key, isChecked)
+            } else {
+                Toast.makeText(context, getString(context, R.string.settings_changed), Toast.LENGTH_LONG).show()
+            }
+        },
+    )
 }
 
 @Preview(showBackground = true)
