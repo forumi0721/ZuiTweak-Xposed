@@ -1,7 +1,6 @@
 <resources>
     <string name="app_name">ZuiTweak</string>
     <string name="xposeddescription">An Xposed module that applies various tweaks to Lenovo Zui-based ROMs.</string>
-    <string name="xposedminversion">93</string>
     <string name="back_press_exit">Press back again to exit.</string>
     <string name="settings_view">Settings View</string>
     <string name="language">Language</string>

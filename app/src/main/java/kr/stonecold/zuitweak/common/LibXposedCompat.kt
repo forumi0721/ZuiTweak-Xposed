@@ -18,7 +18,8 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 
 object AndroidAppHelper {
-    @SuppressLint("PrivateApi")
+    // Xposed hooks execute inside SystemUI and need its Application context.
+    @SuppressLint("PrivateApi", "DiscouragedPrivateApi")
     @JvmStatic
     fun currentApplication(): Application? {
         return try {
