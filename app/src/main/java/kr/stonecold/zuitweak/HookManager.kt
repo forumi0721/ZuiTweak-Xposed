@@ -29,6 +29,9 @@ object HookManager {
         registerHook(HookEnableHiddenDisplaySettings())
         registerHook(HookRemoveUnusedGameServiceIcons())
         registerHook(HookDisableAutoPenButton())
+        registerHook(HookHidePrivacyMicCamera())
+        registerHook(HookHidePrivacyLocation())
+        registerHook(HookHidePrivacyMediaProjection())
         //registerHook(HookEnableTurnScreenOn()) ///테스트 필요
 
         //ROW

@@ -90,5 +90,11 @@
     <string name="hook_remove_unused_game_service_icons_desc">게임 서비스에서 보이는 QQ, WeChat, Line, WhatsApp 아이콘을 제거합니다.</string>
     <string name="hook_disable_auto_pen_button_title">펜버튼 자동 활성화 중지</string>
     <string name="hook_disable_auto_pen_button_desc">Bluetooth 연결시 자동으로 활성화 되는 펀버튼 활성화 기능을 중지합니다.</string>
+    <string name="hook_hide_privacy_mic_camera_title">마이크·카메라 사용 점 숨기기</string>
+    <string name="hook_hide_privacy_mic_camera_desc">마이크와 카메라 사용 시 상태바에 표시되는 점과 칩을 숨깁니다.</string>
+    <string name="hook_hide_privacy_location_title">위치 사용 점 숨기기</string>
+    <string name="hook_hide_privacy_location_desc">위치 정보 사용 시 상태바에 표시되는 점과 칩을 숨깁니다.</string>
+    <string name="hook_hide_privacy_media_projection_title">미디어 전송 점 숨기기</string>
+    <string name="hook_hide_privacy_media_projection_desc">화면 전송·녹화 시 상태바에 표시되는 점과 칩을 숨깁니다.</string>
 </resources>
 

@@ -90,4 +90,10 @@
     <string name="hook_remove_unused_game_service_icons_desc">Removes QQ, WeChat, Line, and WhatsApp icons from the game service.</string>
     <string name="hook_disable_auto_pen_button_title">Disable Automatic Pen Button Activation</string>
     <string name="hook_disable_auto_pen_button_desc">Disables the automatic activation of the pen button when connected via Bluetooth.</string>
+    <string name="hook_hide_privacy_mic_camera_title">Hide Mic &amp; Camera Indicator</string>
+    <string name="hook_hide_privacy_mic_camera_desc">Hides the status bar dot and chip for microphone and camera usage.</string>
+    <string name="hook_hide_privacy_location_title">Hide Location Indicator</string>
+    <string name="hook_hide_privacy_location_desc">Hides the status bar dot and chip for location usage.</string>
+    <string name="hook_hide_privacy_media_projection_title">Hide Media Projection Indicator</string>
+    <string name="hook_hide_privacy_media_projection_desc">Hides the status bar dot and chip for screen casting/recording.</string>
 </resources>
