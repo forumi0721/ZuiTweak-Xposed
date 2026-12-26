@@ -347,7 +347,7 @@ object ResourceHookManager {
             val raw = resolveReplacement(res as Resources, packageName, id)?.toString() ?: return@hookStringMethod null
             @Suppress("UNCHECKED_CAST")
             val fmtArgs = args[1] as? Array<Any?> ?: emptyArray()
-            String.format((res as Resources).configuration.locales[0], raw, *fmtArgs)
+            String.format(res.configuration.locales[0], raw, *fmtArgs)
         }
         hookStringMethod(xposed, taClass.getDeclaredMethod("getText", Int::class.javaPrimitiveType)) { ta, index ->
             val typedArray = ta as TypedArray

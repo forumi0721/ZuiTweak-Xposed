@@ -64,3 +64,5 @@
 ## 배포 및 문의
 최신 APK는 [GitHub Releases](https://github.com/forumi0721/ZuiTweak/releases)에서 받을 수 있습니다. 문의와 문제 보고는 [Issues](https://github.com/forumi0721/ZuiTweak/issues)를 이용하세요.
 
+
+Android Lint는 SystemUI 컨텍스트를 얻는 내부 API 접근과 기존 Xposed 호환 리소스를 경고합니다. 내부 API는 ROM에 따라 달라질 수 있습니다.
