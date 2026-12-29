@@ -41,6 +41,10 @@ object HookManager {
         //registerHook(HookEnableStudyLauncher()) //추가 패키지 팔요
 
         //PRC
+        registerHook(HookEnablePrcMediaControls())
+        registerHook(HookEnablePrcFocusMode())
+        registerHook(HookEnablePrcRestrictedApps())
+        registerHook(HookEnablePrcAlarmRingtone())
         registerHook(HookAddKoreanLanguageSettings())
         registerHook(HookDisableLauncherOnlineSearch())
         registerHook(HookFixDocumentsUICrash())

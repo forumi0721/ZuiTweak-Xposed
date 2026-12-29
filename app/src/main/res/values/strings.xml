@@ -96,4 +96,12 @@
     <string name="hook_hide_privacy_location_desc">Hides the status bar dot and chip for location usage.</string>
     <string name="hook_hide_privacy_media_projection_title">Hide Media Projection Indicator</string>
     <string name="hook_hide_privacy_media_projection_desc">Hides the status bar dot and chip for screen casting/recording.</string>
+    <string name="hook_prc_media_title">Show media controls settings</string>
+    <string name="hook_prc_media_desc">Shows media player settings on supported PRC ROMs.</string>
+    <string name="hook_prc_focus_title">Show notification-free mode</string>
+    <string name="hook_prc_focus_desc">Shows the notification-free mode settings on supported PRC ROMs.</string>
+    <string name="hook_prc_restricted_title">Show restricted apps</string>
+    <string name="hook_prc_restricted_desc">Shows the battery-restricted apps list when restricted apps exist.</string>
+    <string name="hook_prc_alarm_title">Show alarm ringtone setting</string>
+    <string name="hook_prc_alarm_desc">Shows the alarm ringtone setting on supported PRC ROMs.</string>
 </resources>

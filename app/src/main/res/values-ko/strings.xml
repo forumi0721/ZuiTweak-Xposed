@@ -96,5 +96,13 @@
     <string name="hook_hide_privacy_location_desc">위치 정보 사용 시 상태바에 표시되는 점과 칩을 숨깁니다.</string>
     <string name="hook_hide_privacy_media_projection_title">미디어 전송 점 숨기기</string>
     <string name="hook_hide_privacy_media_projection_desc">화면 전송·녹화 시 상태바에 표시되는 점과 칩을 숨깁니다.</string>
+    <string name="hook_prc_media_title">미디어 플레이어 설정 표시</string>
+    <string name="hook_prc_media_desc">지원되는 내수용 ROM에서 미디어 플레이어 설정을 표시합니다.</string>
+    <string name="hook_prc_focus_title">알림 없는 시간 설정 표시</string>
+    <string name="hook_prc_focus_desc">지원되는 내수용 ROM에서 알림 없는 시간 설정을 표시합니다.</string>
+    <string name="hook_prc_restricted_title">제한된 앱 목록 표시</string>
+    <string name="hook_prc_restricted_desc">배터리 사용이 제한된 앱이 있을 때 목록을 표시합니다.</string>
+    <string name="hook_prc_alarm_title">알람 벨소리 설정 표시</string>
+    <string name="hook_prc_alarm_desc">지원되는 내수용 ROM에서 알람 벨소리 설정을 표시합니다.</string>
 </resources>
 
