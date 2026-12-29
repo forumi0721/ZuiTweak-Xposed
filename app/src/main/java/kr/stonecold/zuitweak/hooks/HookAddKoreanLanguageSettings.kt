@@ -39,12 +39,6 @@ class HookAddKoreanLanguageSettings : HookBaseHandleLoadPackage() {
         }
     }
 
-    override fun isEnabledCustomCheck(): Boolean {
-        val zuiKrPatchEnabled = Util.getProperty("ro.stonecold.krpatch.enabled", "false").uppercase()
-        val testModeEnabled = Util.getProperty("persist.sys.lenovo.is_test_mode", "false").uppercase()
-        return zuiKrPatchEnabled == "TRUE" || testModeEnabled == "TRUE"
-    }
-
     override fun handleLoadPackage(lpparam: XC_LoadPackage.LoadPackageParam) {
         when (lpparam.packageName) {
             "com.android.settings" -> {
