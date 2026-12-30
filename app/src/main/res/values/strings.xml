@@ -7,9 +7,7 @@
     <string name="korean">Korean (KO)</string>
     <string name="english">English (EN)</string>
     <string name="app_title">ZuiTweak</string>
-    <string name="by_stonecold">by StoneCold</string>
     <string name="device_info_description">Enables hidden features or fixes issues on Xiaoxin Pad Pro 12.7 (TB371FC), Legion Y700 2023 (TB320FC).</string>
-    <string name="information">Information</string>
     <string name="device_model">Device Model:</string>
     <string name="unsupported_device">Unsupported Device</string>
     <string name="region">Region:</string>
@@ -58,6 +56,10 @@
     <string name="hook_enable_battery_overheat_notify_desc">Enables warnings for abnormal power consumption.</string>
     <string name="hook_enable_hidden_display_settings_title">Expand Display Settings</string>
     <string name="hook_enable_hidden_display_settings_desc">Enables hidden display settings options.</string>
+    <string name="hook_row_badge_title">Enable notification badge management</string>
+    <string name="hook_row_badge_desc">Shows the ZUI per-app notification badge settings when available.</string>
+    <string name="hook_row_game_hdr_title">Enable game HDR settings</string>
+    <string name="hook_row_game_hdr_desc">Shows the game HDR enhancement settings. On TB320FC ZUI 17.0.373 the display backend is a no-op, so it has no effect. Also included in Expand Display Settings.</string>
     <string name="hook_enable_hotspot_title">Enable Hotspot</string>
     <string name="hook_enable_hotspot_desc">Enables the hotspot feature.</string>
     <string name="hook_enable_wifidirect_title">Enable Wifi Direct</string>

@@ -34,8 +34,8 @@ enum class StatusTone {
 @Composable
 fun AppPageHeader(
     title: String,
-    subtitle: String? = null,
     modifier: Modifier = Modifier,
+    subtitle: String? = null,
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -58,8 +58,8 @@ fun AppPageHeader(
 @Composable
 fun SectionHeader(
     title: String,
-    description: String? = null,
     modifier: Modifier = Modifier,
+    description: String? = null,
 ) {
     Column(
         modifier = modifier
@@ -85,8 +85,8 @@ fun SectionHeader(
 @Composable
 fun StatusBanner(
     message: String,
-    tone: StatusTone = StatusTone.Info,
     modifier: Modifier = Modifier,
+    tone: StatusTone = StatusTone.Info,
     action: (@Composable () -> Unit)? = null,
 ) {
     val statusColors = LocalAppStatusColors.current

@@ -7,9 +7,7 @@
     <string name="korean">Korean (KO)</string>
     <string name="english">Engligh (EN)</string>
     <string name="app_title">ZuiTweak</string>
-    <string name="by_stonecold">by StoneCold</string>
     <string name="device_info_description">Xiaoxin Pad Pro 12.7 (TB371FC), Legion Y700 2023 (TB320FC)의 숨겨진 기능을 활성화 하거나 오류를 수정합니다.</string>
-    <string name="information">정보</string>
     <string name="device_model">기기 모델:</string>
     <string name="unsupported_device">미지원 단말기</string>
     <string name="region">지역:</string>
@@ -58,6 +56,10 @@
     <string name="hook_enable_battery_overheat_notify_desc">비정상적인 전력 소비 경고를 활성화합니다.</string>
     <string name="hook_enable_hidden_display_settings_title">디스플레이 설정 확장</string>
     <string name="hook_enable_hidden_display_settings_desc">숨겨진 디스플레이 설정 항목을 활성화 합니다.</string>
+    <string name="hook_row_badge_title">알림 배지 관리 활성화</string>
+    <string name="hook_row_badge_desc">지원하는 기기에서 앱별 ZUI 알림 배지 설정을 표시합니다.</string>
+    <string name="hook_row_game_hdr_title">게임 HDR 설정 활성화</string>
+    <string name="hook_row_game_hdr_desc">게임 HDR 향상 설정을 표시합니다. TB320FC ZUI 17.0.373에서는 디스플레이 적용 함수가 비어 있어 효과가 없습니다. 디스플레이 설정 확장에도 포함되어 있습니다.</string>
     <string name="hook_enable_hotspot_title">핫스팟 활성화</string>
     <string name="hook_enable_hotspot_desc">핫스팟 기능을 활성화 합니다.</string>
     <string name="hook_enable_wifidirect_title">Wifi Direct 활성화</string>

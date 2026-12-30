@@ -35,6 +35,8 @@ object HookManager {
         //registerHook(HookEnableTurnScreenOn()) ///테스트 필요
 
         //ROW
+        registerHook(HookEnableRowBadgeManager())
+        registerHook(HookEnableRowGameHdr())
         registerHook(HookEnableBatteryOverheatNotify())
         registerHook(HookEnableOneVisionSmartSplit())
         //registerHook(HookEnableTaskbarShowRecentApps()) //동작안함
