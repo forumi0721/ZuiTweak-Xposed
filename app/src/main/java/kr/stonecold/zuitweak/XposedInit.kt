@@ -54,6 +54,9 @@ class XposedInit : XposedModule() {
         XposedPrefsUtil.attach(this)
 
         val lpparam = XC_LoadPackage.LoadPackageParam(param.packageName, param.classLoader, param.applicationInfo)
+        if (param.packageName == "com.zui.launcher" || param.packageName == "com.zui.desktoplauncher") {
+            LauncherIconHook.install(lpparam)
+        }
         dispatchLoadPackage(lpparam)
 
         val resparam = XC_InitPackageResources.InitPackageResourcesParam(param.packageName, XResources(param.packageName))

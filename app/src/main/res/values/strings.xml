@@ -1,4 +1,12 @@
 <resources>
+    <string name="tweaks_tab">Tweaks</string>
+    <string name="launcher_refresh_title">Refresh launcher sorting</string>
+    <string name="launcher_refresh_description">Recompiles and restarts the ZUI launcher to refresh sorting. Root access is required. Sorting may depend on the device and hooks.</string>
+    <string name="launcher_refresh_button">Refresh launcher</string>
+    <string name="launcher_refresh_running">Refreshing…</string>
+    <string name="launcher_refresh_success">Launcher refresh completed. Check the app list.</string>
+    <string name="launcher_refresh_error">Launcher refresh failed: %1$s</string>
+
     <string name="app_name">ZuiTweak</string>
     <string name="xposeddescription">An Xposed module that applies various tweaks to Lenovo Zui-based ROMs.</string>
     <string name="back_press_exit">Press back again to exit.</string>
@@ -17,7 +25,7 @@
     <string name="settings">Settings</string>
     <string name="hide_launcher_icon">Hide Icon from Launcher</string>
     <string name="settings_changed">Settings changed. Please reboot to apply the changes.</string>
-    <string name="hide_icon_description">If you enable this option, the app icon will be hidden from the launcher. To show the icon again, disable this option.</string>
+    <string name="hide_icon_description">Hides the launcher icon. On ZUI, enable the module for the launcher and restart the launcher after changing this setting.</string>
     <string name="notice">Notice</string>
     <string name="feature_not_guaranteed">Full functionality is not guaranteed.</string>
     <string name="imported_settings">Some settings are imported from UnfuckZUI.</string>

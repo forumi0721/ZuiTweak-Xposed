@@ -20,6 +20,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kr.stonecold.zuitweak.hooks.HookMenuCategory
@@ -124,11 +126,13 @@ fun AppContent(modifier: Modifier = Modifier, activity: Activity? = null) {
         else -> stringResource(id = R.string.hook_menu_category_device)
     }
     val unfuckZuiLabel = stringResource(id = R.string.hook_menu_category_unfuckzui)
-    val tabs = remember(commonLabel, regionDeviceLabel, unfuckZuiLabel) {
+    val tweaksLabel = stringResource(id = R.string.tweaks_tab)
+    val tabs = remember(commonLabel, regionDeviceLabel, unfuckZuiLabel, tweaksLabel) {
         listOf(
             AppTabItem(id = "common", label = commonLabel),
             AppTabItem(id = "region_device", label = regionDeviceLabel),
             AppTabItem(id = "unfuckzui", label = unfuckZuiLabel),
+            AppTabItem(id = "tweaks", label = tweaksLabel),
         )
     }
 
@@ -301,7 +305,7 @@ fun AppContent(modifier: Modifier = Modifier, activity: Activity? = null) {
                         }
                     }
                 }
-                else -> {
+                2 -> {
                     item {
                         AppPageHeader(
                             title = unfuckZuiLabel,
@@ -316,6 +320,29 @@ fun AppContent(modifier: Modifier = Modifier, activity: Activity? = null) {
                         }
                     }
                 }
+                else -> {
+                    item { AppPageHeader(title = tweaksLabel) }
+                    item { LauncherRefreshCard() }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LauncherRefreshCard(model: LauncherRefreshViewModel = viewModel()) {
+    val state by model.state.collectAsStateWithLifecycle()
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(stringResource(R.string.launcher_refresh_title), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.launcher_refresh_description), style = MaterialTheme.typography.bodyMedium)
+            Button(onClick = model::refresh, enabled = state !is LauncherRefreshState.Running) {
+                Text(stringResource(if (state is LauncherRefreshState.Running) R.string.launcher_refresh_running else R.string.launcher_refresh_button))
+            }
+            when (val current = state) {
+                LauncherRefreshState.Idle, LauncherRefreshState.Running -> Unit
+                LauncherRefreshState.Success -> Text(stringResource(R.string.launcher_refresh_success))
+                is LauncherRefreshState.Error -> Text(stringResource(R.string.launcher_refresh_error, current.message), color = MaterialTheme.colorScheme.error)
             }
         }
     }
