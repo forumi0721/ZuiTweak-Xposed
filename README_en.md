@@ -35,6 +35,10 @@
   8. **Disable Virus Scan:** Disables the Virus Scan feature of SafeCenter. (Unfuck Zui feature)
   9. **Change Package Installer:** Changes the Package Installer to an AOSP style. (Unfuck Zui feature)
   10. **Change Permission Controller:** Changes the Permission Controller to an AOSP style. (Unfuck Zui feature)
+  11. **Use Android app permissions:** Opens the standard app permissions screen from app info for the current user; other profiles keep the original screen.
+  12. **Use Android permission manager:** Opens the Android permission manager from Privacy settings.
+  13. **Use Google Files for storage cleanup:** Opens Google Files when available from the storage cleanup button.
+  14. **Show turn-screen-on access:** Shows the turn-screen-on permission in special app access.
 
 - **TB371FC**
   1. **Change Keyboard Shortcuts:** Adjusts the keyboard shortcuts (fn+E, fn+S, fn+P) to work correctly on PRC-based ROMs.

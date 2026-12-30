@@ -64,6 +64,13 @@ public static boolean isPrcVersion() {
 
 > `0` = AVAILABLE, `3` = UNSUPPORTED (AOSP Settings 기준)
 
+### 3-0. 47 중국판 설정 앱에서 확인한 화면 분기
+
+- 앱 정보의 권한은 `AppInfoDashboardFragment.startManagePermissionsActivity()`가 중국판에서 `com.zui.safecenter`의 `StateListActivity`를 열고, ROW에서는 `MANAGE_APP_PERMISSIONS`를 연다. 47에서 표준 권한 화면을 직접 여는 것은 확인했으며, `HookUseAospAppPermissions`는 현재 사용자일 때 이 진입점만 전환한다. 다른 프로필이나 실행 실패 시 기존 동작을 유지한다. 후킹된 실제 실행과 권한 변경은 기기에서 별도로 검증해야 한다.
+- 개인정보의 권한 관리자는 `PrivacyManagerPreferenceController`가 중국판에서 보안 앱을, ROW에서 `MANAGE_PERMISSIONS`를 연다. 위 앱별 권한 훅과는 별도 진입점이며 `HookUseAospPermissionManager`로 전환한다.
+- 저장공간 확보 버튼은 중국판에서 보안 앱의 저장공간 관리 화면을 열고, ROW 또는 보안 앱이 없을 때 Google Files의 `MANAGE_STORAGE`를 대상으로 한다. `HookUseGoogleFilesStorage`는 Google Files가 해당 인텐트를 처리할 때만 전환하고, 다른 사용자나 대상이 없을 때는 원래 동작을 유지한다. 47에서는 Google Files가 설치되지 않았다.
+- 특수 앱 액세스의 화면 켜기 항목은 중국판에서 목록과 검색 결과에서 제외된다. `HookEnableTurnScreenOn`은 특수 접근 화면과 검색 색인의 해당 지역 분기에만 적용한다. 실제 기기에서 후킹된 화면과 권한 변경은 검증되지 않았다.
+
 ### 3-1. 이미 ZuiTweak이 처리 중
 
 | 기능 | 클래스 / 메서드 | 게이팅 | 대응 훅 |

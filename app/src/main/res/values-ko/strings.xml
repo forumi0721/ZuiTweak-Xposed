@@ -9,7 +9,6 @@
 
     <string name="app_name">ZuiTweak</string>
     <string name="xposeddescription">An Xposed module that applies various tweaks to Lenovo Zui-based ROMs.</string>
-    <string name="back_press_exit">뒤로 가기 버튼을 다시 누르면 종료됩니다.</string>
     <string name="settings_view">설정 보기</string>
     <string name="language">Language</string>
     <string name="korean">Korean (KO)</string>
@@ -50,6 +49,12 @@
     <string name="hook_change_package_installer_desc">Package Installer를 AOSP 스타일로 변경합니다.</string>
     <string name="hook_change_permission_controller_title">Permission Controller 변경</string>
     <string name="hook_change_permission_controller_desc">Permission Controller를 AOSP 스타일로 변경합니다.</string>
+    <string name="hook_use_aosp_app_permissions_title">앱 권한 화면 변경</string>
+    <string name="hook_use_aosp_app_permissions_desc">앱 정보에서 Android 기본 권한 화면을 엽니다. 다른 프로필은 ZUI 화면을 유지합니다.</string>
+    <string name="hook_use_aosp_permission_manager_title">권한 관리자 화면 변경</string>
+    <string name="hook_use_aosp_permission_manager_desc">개인정보 설정에서 Android 기본 권한 관리자를 엽니다.</string>
+    <string name="hook_use_google_files_storage_title">Google Files로 저장공간 확보</string>
+    <string name="hook_use_google_files_storage_desc">Google Files가 있으면 저장공간 확보 버튼에서 엽니다. 없으면 기존 화면을 사용합니다.</string>
     <string name="hook_disable_app_switch_force_stop_title">앱 강제 종료 기능 비활성화</string>
     <string name="hook_disable_app_switch_force_stop_desc">App Switcher에서 App 제거시 강제 종료를 비활성화합니다.</string>
     <string name="hook_disable_launcher_online_search_title">런처 온라인 검색 제거</string>
@@ -83,7 +88,7 @@
     <string name="hook_enable_taskbar_show_recent_apps_title">작업 표시줄 최근 앱 표시 활성화</string>
     <string name="hook_enable_taskbar_show_recent_apps_desc">작업 표시줄 옵션에 최근 앱 표시</string>
     <string name="hook_enable_turn_screen_on_title">화면 켜기 허용</string>
-    <string name="hook_enable_turn_screen_on_desc">앱에서 화면을 켜기 허용을 활성화 합니다.</string>
+    <string name="hook_enable_turn_screen_on_desc">특수 앱 액세스에 화면 켜기 권한 설정 항목을 표시합니다.</string>
     <string name="hook_enable_zui_camera_shutter_option_title">카메라 무음 설정 활성화</string>
     <string name="hook_enable_zui_camera_shutter_option_desc">카메라 앱내 설정에 무음 설정을 활성화 합니다.</string>
     <string name="hook_fix_documents_ui_crash_title">DocumentsUI 강제 종료 수정</string>

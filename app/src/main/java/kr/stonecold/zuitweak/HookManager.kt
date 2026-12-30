@@ -32,7 +32,6 @@ object HookManager {
         registerHook(HookHidePrivacyMicCamera())
         registerHook(HookHidePrivacyLocation())
         registerHook(HookHidePrivacyMediaProjection())
-        //registerHook(HookEnableTurnScreenOn()) ///테스트 필요
 
         //ROW
         registerHook(HookEnableRowBadgeManager())
@@ -65,6 +64,10 @@ object HookManager {
         registerHook(HookDisableVirusScan())
         registerHook(HookChangePackageInstaller())
         registerHook(HookChangePermissionController())
+        registerHook(HookUseAospAppPermissions())
+        registerHook(HookUseAospPermissionManager())
+        registerHook(HookUseGoogleFilesStorage())
+        registerHook(HookEnableTurnScreenOn())
 
         //DEVELOPMENT
         if (BuildConfig.DEBUG) {

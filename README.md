@@ -35,6 +35,10 @@
   8. **Virus Scan 비활성화:** SafeCenter의 Virus Scan 기능을 비활성화합니다. (Unfuck Zui 기능)
   9. **Package Installer 변경:** Package Installer를 AOSP 스타일로 변경합니다. (Unfuck Zui 기능)
   10. **Permission Controller 변경:** Permission Controller를 AOSP 스타일로 변경합니다. (Unfuck Zui 기능)
+  11. **앱 권한 화면 변경:** 앱 정보에서 Android 기본 권한 화면을 엽니다. 현재 사용자에만 적용하며 다른 프로필은 기존 화면을 사용합니다.
+  12. **권한 관리자 화면 변경:** 개인정보 설정에서 Android 기본 권한 관리자를 엽니다.
+  13. **Google Files로 저장공간 확보:** Google Files가 제공되는 경우 저장공간 확보 버튼에서 엽니다.
+  14. **화면 켜기 허용:** 특수 앱 액세스에 화면 켜기 권한 설정을 표시합니다.
 
 - **TB371FC 전용**
   1. **키보드 단축키 변경:** PRC 기반 롬에서 fn+E, fn+S, fn+P가 정상 동작하도록 변경합니다.
