@@ -39,29 +39,15 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.DpOffset
 import androidx.core.content.ContextCompat.getString
-import androidx.activity.OnBackPressedCallback
 import kr.stonecold.zuitweak.common.*
 import java.util.Locale
 
 class SettingsActivity : ComponentActivity() {
-    private var backPressedTime: Long = 0
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
         initializeLanguage(this)
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                val now = System.currentTimeMillis()
-                if (backPressedTime + 2000 > now) {
-                    finish()
-                } else {
-                    Toast.makeText(this@SettingsActivity, getString(R.string.back_press_exit), Toast.LENGTH_SHORT).show()
-                }
-                backPressedTime = now
-            }
-        })
 
         SharedPrefsUtil.init(this)
 
