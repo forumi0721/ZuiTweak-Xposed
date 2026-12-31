@@ -119,4 +119,10 @@
     <string name="hook_prc_restricted_desc">Shows the battery-restricted apps list when restricted apps exist.</string>
     <string name="hook_prc_alarm_title">Show alarm ringtone setting</string>
     <string name="hook_prc_alarm_desc">Shows the alarm ringtone setting on supported PRC ROMs.</string>
+    <string name="dns_tab">System DNS</string>
+    <string name="dns_title">Limit additional system DNS</string>
+    <string name="dns_description">ZUI 17: sets the additional Wi-Fi DNS value to 127.0.0.1. When disabled, restores the previous value if available; otherwise removes it.</string>
+    <string name="dns_current">Current value: %1$s</string>
+    <string name="dns_error">Could not read or change the setting. Check root access and try again.</string>
+    <string name="dns_refresh">Refresh</string>
 </resources>

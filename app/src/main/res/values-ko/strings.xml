@@ -119,5 +119,11 @@
     <string name="hook_prc_restricted_desc">배터리 사용이 제한된 앱이 있을 때 목록을 표시합니다.</string>
     <string name="hook_prc_alarm_title">알람 벨소리 설정 표시</string>
     <string name="hook_prc_alarm_desc">지원되는 내수용 ROM에서 알람 벨소리 설정을 표시합니다.</string>
+    <string name="dns_tab">시스템 DNS</string>
+    <string name="dns_title">시스템 추가 DNS 제한</string>
+    <string name="dns_description">ZUI 17의 추가 Wi-Fi DNS 값을 127.0.0.1로 설정합니다. 해제하면 저장된 이전 값을 복원하며, 이전 값이 없으면 설정을 삭제합니다.</string>
+    <string name="dns_current">현재 값: %1$s</string>
+    <string name="dns_error">설정을 읽거나 변경하지 못했습니다. 루트 권한을 확인하고 다시 시도하세요.</string>
+    <string name="dns_refresh">새로고침</string>
 </resources>
 

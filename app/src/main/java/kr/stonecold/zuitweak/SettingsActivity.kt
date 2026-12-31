@@ -20,6 +20,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.Dispatchers
@@ -113,12 +116,14 @@ fun AppContent(modifier: Modifier = Modifier, activity: Activity? = null) {
     }
     val unfuckZuiLabel = stringResource(id = R.string.hook_menu_category_unfuckzui)
     val tweaksLabel = stringResource(id = R.string.tweaks_tab)
-    val tabs = remember(commonLabel, regionDeviceLabel, unfuckZuiLabel, tweaksLabel) {
+    val dnsLabel = stringResource(R.string.dns_tab)
+    val tabs = remember(commonLabel, regionDeviceLabel, unfuckZuiLabel, tweaksLabel, dnsLabel) {
         listOf(
             AppTabItem(id = "common", label = commonLabel),
             AppTabItem(id = "region_device", label = regionDeviceLabel),
             AppTabItem(id = "unfuckzui", label = unfuckZuiLabel),
             AppTabItem(id = "tweaks", label = tweaksLabel),
+            AppTabItem(id = "dns", label = dnsLabel),
         )
     }
 
@@ -306,13 +311,41 @@ fun AppContent(modifier: Modifier = Modifier, activity: Activity? = null) {
                         }
                     }
                 }
-                else -> {
+                3 -> {
                     item { AppPageHeader(title = tweaksLabel) }
                     item { LauncherRefreshCard() }
+                }
+                else -> {
+                    item { AppPageHeader(title = dnsLabel) }
+                    item { DnsSettingsCard() }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun DnsSettingsCard(model: DnsSettingsViewModel = viewModel()) {
+    val state by model.state.collectAsStateWithLifecycle()
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle, model) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) model.refresh()
+        }
+        lifecycle.addObserver(observer)
+        model.refresh()
+        onDispose { lifecycle.removeObserver(observer) }
+    }
+    SettingSwitchCard(
+        title = stringResource(R.string.dns_title),
+        description = stringResource(R.string.dns_description),
+        supportingText = state.value?.let { stringResource(R.string.dns_current, it) },
+        errorText = if (state.error) stringResource(R.string.dns_error) else null,
+        checked = state.value == DnsSettingsViewModel.TARGET,
+        enabled = state.value != null && !state.busy,
+        onCheckedChange = model::setEnabled,
+        footer = { TextButton(onClick = model::refresh, enabled = !state.busy) { Text(stringResource(R.string.dns_refresh)) } },
+    )
 }
 
 @Composable
