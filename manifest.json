@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "repositoryVersion": 1,
+  "packages": [
+    {
+      "id": "tb371fc-prc-zui16-ko",
+      "version": "1.0.0",
+      "versionCode": 1,
+      "model": "TB371FC",
+      "region": "PRC",
+      "zuiMajor": 16,
+      "locale": "ko-KR",
+      "path": "packages/TB371FC/PRC/ZUI16/1.0.0.zip",
+      "sha256": "90b615f9590551ebe51282b09d7c0fc2bc8df33adfa972deedac0cc1c6a5bc12",
+      "size": 961854,
+      "minModuleVersion": 1
+    }
+  ]
+}
