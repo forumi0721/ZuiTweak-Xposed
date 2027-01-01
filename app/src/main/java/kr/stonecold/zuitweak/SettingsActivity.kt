@@ -28,6 +28,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kr.stonecold.zuitweak.hooks.HookMenuCategory
+import kr.stonecold.zuitweak.module.ZuiModuleViewModel
 import kr.stonecold.zuitweak.ui.components.AppPageHeader
 import kr.stonecold.zuitweak.ui.components.AppTabItem
 import kr.stonecold.zuitweak.ui.components.SectionHeader
@@ -121,6 +122,7 @@ fun AppContent(modifier: Modifier = Modifier, activity: Activity? = null) {
         listOf(
             AppTabItem(id = "common", label = commonLabel),
             AppTabItem(id = "region_device", label = regionDeviceLabel),
+            AppTabItem(id = "prc_settings", label = "PRC(설정)"),
             AppTabItem(id = "unfuckzui", label = unfuckZuiLabel),
             AppTabItem(id = "tweaks", label = tweaksLabel),
             AppTabItem(id = "dns", label = dnsLabel),
@@ -296,7 +298,8 @@ fun AppContent(modifier: Modifier = Modifier, activity: Activity? = null) {
                         }
                     }
                 }
-                2 -> {
+                2 -> { item { ZuiModuleSettings() } }
+                3 -> {
                     item {
                         AppPageHeader(
                             title = unfuckZuiLabel,
@@ -311,7 +314,7 @@ fun AppContent(modifier: Modifier = Modifier, activity: Activity? = null) {
                         }
                     }
                 }
-                3 -> {
+                4 -> {
                     item { AppPageHeader(title = tweaksLabel) }
                     item { LauncherRefreshCard() }
                 }
@@ -321,6 +324,40 @@ fun AppContent(modifier: Modifier = Modifier, activity: Activity? = null) {
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun ZuiModuleSettings(model: ZuiModuleViewModel = viewModel()) {
+    val state by model.state.collectAsStateWithLifecycle()
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle, model) {
+        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_RESUME) model.refresh() }
+        lifecycle.addObserver(observer)
+        model.refresh()
+        onDispose { lifecycle.removeObserver(observer) }
+    }
+    val options = state.options
+    val enabled = state.root && !state.busy && model.supported
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        AppPageHeader(title = "PRC(설정)", subtitle = "${model.model} · ${model.region} · ZUI ${model.major}")
+        StatusBanner(message = if (state.root) "루트 권한: 허용" else if (state.busy) "루트 권한 확인 중" else "루트 권한을 사용할 수 없습니다.", tone = if (state.root) StatusTone.Success else StatusTone.Warning)
+        StatusBanner(message = state.status, tone = if (state.root) StatusTone.Info else StatusTone.Warning)
+        state.update?.let { Text(it) }
+        if (!model.supported) Text("이 기기 또는 ZUI 버전은 지원하지 않습니다.")
+        SettingSwitchCard(title = "ZUI 한국어 패치", description = "한국어 RRO와 로케일을 적용합니다.", checked = options.korean, enabled = enabled && model.model == "TB371FC" && model.region == "PRC" && model.major == 16, onCheckedChange = { model.setOptions(options.copy(korean = it)) })
+        SettingSwitchCard(title = "홍보 콘텐츠 차단", checked = options.promotions, enabled = enabled, onCheckedChange = { model.setOptions(options.copy(promotions = it)) })
+        SettingSwitchCard(title = "Google Play 활성화", checked = options.google, enabled = enabled && model.region != "ROW", onCheckedChange = { model.setOptions(options.copy(google = it)) })
+        SettingSwitchCard(title = "ZUI 앱 정리", checked = options.debloat, enabled = enabled, onCheckedChange = { model.setOptions(options.copy(debloat = it)) })
+        SettingSwitchCard(title = "키보드 매핑", checked = options.keyboard, enabled = enabled && model.model == "TB371FC", onCheckedChange = { model.setOptions(options.copy(keyboard = it)) })
+        SettingSwitchCard(title = "펜 서비스 활성화", checked = options.pen, enabled = enabled && model.region != "ROW", onCheckedChange = { model.setOptions(options.copy(pen = it)) })
+        SettingSwitchCard(title = "GPS 기능 노출", checked = options.gps, enabled = enabled, onCheckedChange = { model.setOptions(options.copy(gps = it)) })
+        state.message?.let { Text(it) }
+        if (state.legacyActive) androidx.compose.material3.TextButton(onClick = model::migrate, enabled = enabled) { Text("StoneColdConf 설정 이전") }
+        Text("설정 변경 후 모듈을 설치하거나 다시 설치하고 재부팅하세요.")
+        androidx.compose.material3.TextButton(onClick = model::install, enabled = enabled) { Text("설치 / 재설치") }
+        androidx.compose.material3.TextButton(onClick = model::remove, enabled = state.root && !state.busy) { Text("모듈 삭제") }
+        androidx.compose.material3.TextButton(onClick = model::refresh, enabled = !state.busy) { Text("상태 새로고침") }
     }
 }
 

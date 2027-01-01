@@ -1,0 +1,3 @@
+The module scripts apply.sh, runtime-state.sh and service.sh are derived from StoneColdConf-Magisk and are distributed under GNU GPL version 2. The accompanying LICENSE is the StoneColdConf license.
+
+The package also includes aapt binaries and a Google Play Store APK carried over from StoneColdConf. Their respective rights and distribution terms are separate from the module scripts and ZuiTweak application license.

@@ -43,6 +43,12 @@
 - **TB371FC 전용**
   1. **키보드 단축키 변경:** PRC 기반 롬에서 fn+E, fn+S, fn+P가 정상 동작하도록 변경합니다.
 
+- **PRC(설정)**
+  - root 권한으로 한국어 패치, 홍보 콘텐츠 차단, Google Play 활성화, ZUI 앱 정리, 키보드 매핑, 펜 서비스와 GPS 기능 노출을 선택합니다. 기기·지역·ZUI 버전에 따라 이용 가능한 항목이 다릅니다.
+  - 설정에 맞는 전용 모듈을 생성하여 설치·재설치·삭제합니다. 적용에는 재부팅이 필요하며, Xposed 활성화 상태와 root 모듈 상태는 별개입니다.
+  - 한국어 RRO는 [RRO 브랜치](https://github.com/forumi0721/ZuiTweak-Xposed/tree/rro)의 기기별 패키지를 다운로드해 검증합니다. 현재 패키지 대상은 TB371FC PRC ZUI 16입니다.
+  - 기존 StoneColdConf ZUI 설정을 감지하면 설정을 가져와 기존 모듈에서 해제합니다. 재부팅 후 기존 상태 복구가 끝나면 ZuiTweak 모듈을 설치합니다.
+
 - **트윅**
   - **런처 정렬 새로고침:** 루트 권한으로 ZUI 런처를 다시 컴파일하고 재시작합니다. 정렬 결과는 기기와 후킹 상태에 따라 다를 수 있습니다.
 
@@ -51,7 +57,7 @@
 - Android 14 (API 34) 이상, Lenovo ZUI 기반의 호환 기기와 libxposed API 102를 지원하는 Xposed 환경이 필요합니다.
 - Gradle 실행에는 JDK 27이 필요합니다.
 - APK를 설치한 뒤 Xposed에서 모듈을 활성화하고 기기를 재시작합니다.
-- 런처에서 ZuiTweak을 열어 제공되는 설정을 조정합니다.
+- 런처에서 ZuiTweak을 열어 제공되는 설정을 조정합니다. PRC(설정)의 모듈 기능은 root와 호환되는 모듈 관리자가 필요합니다.
 
 ## 빌드
 
@@ -61,7 +67,7 @@
 소스 코드는 GitHub에서 확인할 수 있습니다: [ZuiTweak 소스 코드](https://github.com/forumi0721/ZuiTweak)
 
 ## 라이선스
-이 프로젝트는 Apache License v2.0을 따릅니다. 자세한 내용은 [LICENSE](https://github.com/forumi0721/ZuiTweak/blob/main/LICENSE)를 참고하세요.
+앱 소스는 Apache License v2.0을 따릅니다. 생성 모듈에 포함되는 StoneColdConf 기반 스크립트에는 별도로 GPLv2와 해당 라이선스 파일이 적용됩니다. aapt와 Google Play Store APK는 각각 별도의 권리 및 배포 조건을 따릅니다. 자세한 내용은 [LICENSE](https://github.com/forumi0721/ZuiTweak/blob/main/LICENSE)를 참고하세요.
 
 
 ## 참고

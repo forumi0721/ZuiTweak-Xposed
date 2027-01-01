@@ -66,3 +66,9 @@ This project is licensed under the Apache License v2.0. For more details, please
 ## Contact
 If you encounter any issues or have questions while using the app, please report them via the [Issues Page](https://github.com/forumi0721/ZuiTweak/issues).
 
+
+## PRC settings and generated module
+
+The PRC settings tab manages ZUI-specific options using root and a generated module. Select the options and install or remove the module in the app; reboot to apply changes. Xposed activation and root module status are independent. Korean overlays are downloaded from the public [RRO branch](https://github.com/forumi0721/ZuiTweak-Xposed/tree/rro), verified, and currently target TB371FC PRC ZUI 16. Existing StoneColdConf ZUI settings must be migrated and the device rebooted before installing the new module.
+
+The generated module includes scripts derived from StoneColdConf-Magisk under GPL version 2, with its license included in the module. Bundled aapt binaries and the Google Play Store APK have separate rights and distribution terms.

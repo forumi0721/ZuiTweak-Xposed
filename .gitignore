@@ -25,6 +25,7 @@ local.properties
 captures/
 output.json
 *.apk
+!app/src/main/assets/zui-module/files/stonecold-playstore/com.android.vending.apk
 *.aab
 *.ap_
 *.dex

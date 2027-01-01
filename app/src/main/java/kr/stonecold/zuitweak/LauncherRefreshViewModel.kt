@@ -8,8 +8,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.concurrent.TimeUnit
-import java.io.File
+import kr.stonecold.zuitweak.root.SuRootRunner
 
 sealed interface LauncherRefreshState {
     data object Idle : LauncherRefreshState
@@ -19,6 +18,7 @@ sealed interface LauncherRefreshState {
 }
 
 class LauncherRefreshViewModel(application: Application) : AndroidViewModel(application) {
+    private val root = SuRootRunner()
     private val mutableState = MutableStateFlow<LauncherRefreshState>(LauncherRefreshState.Idle)
     val state = mutableState.asStateFlow()
 
@@ -28,24 +28,14 @@ class LauncherRefreshViewModel(application: Application) : AndroidViewModel(appl
         viewModelScope.launch {
             mutableState.value = withContext(Dispatchers.IO) {
                 try {
-                    val log = File.createTempFile("launcher-refresh-", ".log", getApplication<Application>().cacheDir)
-                    try {
-                        val process = ProcessBuilder("su", "-c", SCRIPT)
-                            .redirectErrorStream(true)
-                            .redirectOutput(log)
-                            .start()
-                        if (!process.waitFor(180, TimeUnit.SECONDS)) {
-                            process.destroyForcibly()
-                            LauncherRefreshState.Error("timeout; check launcher compilation state")
-                        } else if (process.exitValue() == 0) {
-                            LauncherRefreshState.Success
-                        } else {
-                            val detail = log.readText().takeLast(1500).trim()
-                            LauncherRefreshState.Error(detail.ifEmpty { "root command failed (${process.exitValue()})" })
-                        }
-                    } finally {
-                        log.delete()
+                    val result = root.run(SCRIPT, 180_000)
+                    when {
+                        result.timedOut -> LauncherRefreshState.Error("timeout; check launcher compilation state")
+                        result.exitCode == 0 -> LauncherRefreshState.Success
+                        else -> LauncherRefreshState.Error((result.error.ifBlank { result.output }).takeLast(1500).trim().ifEmpty { "root command failed (${result.exitCode})" })
                     }
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     LauncherRefreshState.Error(e.localizedMessage ?: "root command failed")
                 }

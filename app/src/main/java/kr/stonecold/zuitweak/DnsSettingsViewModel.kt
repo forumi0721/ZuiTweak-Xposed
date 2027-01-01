@@ -8,13 +8,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.concurrent.TimeUnit
+import kr.stonecold.zuitweak.root.SuRootRunner
 
 data class DnsSettingsState(val value: String? = null, val busy: Boolean = false, val error: Boolean = false)
 
 class DnsSettingsViewModel(application: Application) : AndroidViewModel(application) {
     private val mutableState = MutableStateFlow(DnsSettingsState())
     val state = mutableState.asStateFlow()
+    private val root = SuRootRunner()
     private val preferences = application.getSharedPreferences("dns_setting_restore", 0)
 
     fun refresh() = run(null)
@@ -25,7 +26,7 @@ class DnsSettingsViewModel(application: Application) : AndroidViewModel(applicat
         mutableState.value = mutableState.value.copy(busy = true, error = false)
         viewModelScope.launch {
             val result = withContext(Dispatchers.IO) {
-                runCatching {
+                try {
                     val current = command("settings get global zux_wifi_dns_config_user")
                     if (enabled == true && current != TARGET) {
                         check(preferences.edit().putString("previous", current).commit())
@@ -43,22 +44,21 @@ class DnsSettingsViewModel(application: Application) : AndroidViewModel(applicat
                     if (enabled == true) check(actual == TARGET)
                     if (enabled == false) check(actual != TARGET)
                     if (enabled == false) preferences.edit().remove("previous").commit()
-                    actual
+                    Result.success(actual)
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Result.failure(e)
                 }
             }
             mutableState.value = DnsSettingsState(value = result.getOrNull(), error = result.isFailure)
         }
     }
 
-    private fun command(script: String): String {
-        val process = ProcessBuilder("su", "-c", script).redirectErrorStream(true).start()
-        if (!process.waitFor(15, TimeUnit.SECONDS)) {
-            process.destroyForcibly()
-            error("root command timed out")
-        }
-        val output = process.inputStream.bufferedReader().use { it.readText().trim() }
-        check(process.exitValue() == 0)
-        return output
+    private suspend fun command(script: String): String {
+        val result = root.run(script, 15_000)
+        check(result.exitCode == 0 && !result.timedOut) { result.error.ifBlank { "root command failed" } }
+        return result.output.trim()
     }
 
     companion object { const val TARGET = "127.0.0.1" }
